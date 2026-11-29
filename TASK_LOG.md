@@ -687,3 +687,27 @@ Append meaningful work after each task.
 - Result: The review workflow now renders saved-content checks independently of the `changes_requested` stage, child feedback links reopen the exact persisted phase/unit/variant editor, and open child feedback on an unpublished project restores the resubmission state without altering publication gates or saved data. Published projects do not expose the project-level resubmit RPC, which would intentionally clear publication before review.
 - Verification: `npm run test:project-flow` (53/53), `npx tsc --noEmit`, focused ESLint, and `git diff --check` pass. No database, mobile, deployment, or secret changes.
 - Risks/follow-up: The direct editor links rely on the existing server-loaded project graph; archived child-editor edge cases remain outside this focused change. Confidence 0.94.
+
+## 2026-11-29 — Recovered `register-agent` Edge Function for isolated staging
+
+- Task: Recover the active production `register-agent` source into the web repository and prepare an explicitly targeted staging deployment without changing production or staging.
+- Files: `supabase/recovered-functions/register-agent/index.ts`, `supabase/recovered-functions/register-agent/README.md`, `PROJECT_MAP.md`, `.context/repo_summary.md`.
+- Result: Supabase CLI API download recovered production version 5 exactly and the unchanged source is now quarantined outside `supabase/functions`. The archive README marks it unsafe: it uses unauthenticated service-role creation, email auto-confirmation, a first-1,000-user scan, short referral codes, wildcard CORS, and no abuse limit. No production/staging deployment, database write, or secret inspection occurred.
+- Verification: `supabase functions list --project-ref zihysavpjeyurshpohqf` confirmed the source metadata (`register-agent`, version 5, `verify_jwt=false`); the archived source hash is unchanged and the deployable function path is absent; `git diff --check` passes. No staging deploy is authorized until hardening is complete.
+- Risks/follow-up: Do not deploy or invoke staging until abuse controls are explicitly decided. The recovered public endpoint has no JWT requirement and uses wildcard CORS; it has no rate limit, performs a first-page (up to 1,000 users) email duplicate scan, and relies on database unique constraints for concurrent duplicates. These are preserved deployment behaviors, not changed here. Confidence 0.96 for source recovery and staging-target safety; live staging invocation remains untested.
+
+## 2026-11-29 — Restore fresh-bootstrap `users_profile` UPDATE allowlist
+
+- Task: Add a minimal additive migration so fresh staging bootstraps cannot expose protected `users_profile` fields through Supabase default table ACLs.
+- Files: `supabase/migrations/20261129120000_restore_users_profile_update_privileges.sql`, `supabase/tests/users_profile_update_privileges.sql`, `DECISIONS.md`, `PROJECT_MAP.md`, `.context/repo_summary.md`.
+- Result: The transaction revokes relation-level UPDATE from `anon`/`authenticated`, clears any current per-column UPDATE ACLs for both roles, grants exactly the production 14-column authenticated allowlist, asserts protected columns remain inaccessible, and preserves service-role UPDATE. The frozen baseline and global default privileges are untouched.
+- Verification: The new grant list matches `20260816105828_security_hardening_20260816120000.sql` exactly (14 columns/order); `git diff --check` passed. The SQL contract is rollback-only and was not applied because no database mutation is authorized in this task; execution remains parent-owned after isolated staging bootstrap.
+- Risks/follow-up: The migration must be applied before exposing staging Auth/profile UI. Existing production behavior is unchanged; a future global default-privilege policy could still affect unrelated newly-created tables and is intentionally outside this scoped repair. Confidence 0.94 for migration scope and ACL behavior; live execution remains unverified.
+
+## 2026-11-29 — Quarantine recovered registration source pending hardening
+
+- Task: Remove the recovered unsafe registration source from Supabase CLI's deployable function tree without changing its contents or production behavior.
+- Files: `supabase/recovered-functions/register-agent/index.ts`, `supabase/recovered-functions/register-agent/README.md`, removed `supabase/functions/register-agent/index.ts` and `tests/register-agent-function.test.mjs`, plus memory/index updates.
+- Result: The exact 5,103-byte recovered source is archived outside `supabase/functions`; the README explicitly blocks deployment and records unauthenticated service-role creation, email auto-confirmation, incomplete duplicate scan, weak referral codes, wildcard CORS, and absent abuse limits. The source-mirroring test was removed per review guidance.
+- Verification: Archive SHA-256 remains `aa474a5cb599a97d6384fa2be3a255951fe780c173feb345b4d0958612d5124e`; deployable source path is absent; privilege migration/test remain untouched. No database or deployment action was performed by this quarantine pass.
+- Staging handoff: Parent applied the profile-privilege migration out-of-band to isolated staging only; its rollback-only SQL suite passed, and app-role runtime checks denied `account_status` UPDATE while allowing `display_name`. The staging ledger still has only the 21 historical entries, so this is pending the full newer migration chain and is not represented as a repository deployment.

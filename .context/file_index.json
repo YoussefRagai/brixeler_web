@@ -1,5 +1,5 @@
 {
-  "file_count": 422,
+  "file_count": 426,
   "files": [
     {
       "bytes": 10244,
@@ -8,10 +8,10 @@
       "summary": "\u0000\u0000\u0000\u0001Bud1\u0000\u0000 \u0000\u0000\u0000\b\u0000\u0000\u0000 \u0000\u0000\u0000\u0010 \u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\b\u0000\u0000\u0000\b\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0000\u0000\u0000\u0000,\u0000\u0000\u0000\u0001\u0000\u0000\u0010\u0000\u0000.\u0000l\u0000o\u0000c\u0000a\u0000l\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
     },
     {
-      "bytes": 49866,
+      "bytes": 51085,
       "path": ".context/repo_summary.md",
-      "sha256": "cbe7d9a406911b4de30c80d8061a7f65aec056fa29808b6db031b7dfa887596d",
-      "summary": "Compressed repository state including 2026-11-25 developer cleanup, publication-type correction, submission UX, and Mivida release receipts."
+      "sha256": "98cff324fca8848c9e6e2b7f2a96228601509a365bc29cbda58a56a377a5f281",
+      "summary": "Compressed repository state including 2026-11-29 profile UPDATE ACL repair, quarantined register-agent source, developer review-return content preservation, publication-type correction, and Mivida release receipts."
     },
     {
       "bytes": 1503,
@@ -50,10 +50,10 @@
       "summary": "# Council Protocol Use external agents for bounded, cheap, or repetitive work. Codex keeps final architecture, safety, and integration judgment."
     },
     {
-      "bytes": 24819,
+      "bytes": 26044,
       "path": "DECISIONS.md",
-      "sha256": "8721c00da45b783aa6e19d642357f5e2dc339c6af86b07c8c0b5ebae4992eea1",
-      "summary": "Architecture decisions, including publication checklist semantics, fail-closed cleanup ordering, retained parents, and release state."
+      "sha256": "62d0fc9d55ebd32b6389692d973abac2426ec0df7f5c36197d2304e3f0813c9d",
+      "summary": "Architecture decisions, including quarantined registration source, fresh-bootstrap profile UPDATE ACL repair, publication checklist semantics, fail-closed cleanup ordering, retained parents, and release state."
     },
     {
       "path": "HANDOVER.md",
@@ -62,9 +62,9 @@
       "sha256": "eda3c630c36e441caf39b4793345c295f8c9484a1521485ccedb8935aee3b8d1"
     },
     {
-      "bytes": 26981,
+      "bytes": 27849,
       "path": "PROJECT_MAP.md",
-      "sha256": "481f94592972d6c7981b86bca2ac6928805ba3448fae71cded932e22a0949e01",
+      "sha256": "69a6aca3ec2f30e9e287819788c1c916e470be8fee50340e5acc469e56d3e3cc",
       "summary": "Repository map including project publication contracts, shared upload limits, and dashboard/partial-cleanup handoff paths."
     },
     {
@@ -80,10 +80,10 @@
       "summary": "# Security Scanning This repo is wired for practical vulnerability checks."
     },
     {
-      "bytes": 138720,
+      "bytes": 143358,
       "path": "TASK_LOG.md",
-      "sha256": "11e436a1d8c428cb7caa443e85eedf151bb49feaba8b32d18dfb40efd1c1222e",
-      "summary": "Task outcomes and verification history, including 2026-11-29 developer review-return content preservation."
+      "sha256": "e7ffbe0ff61a37f84598eff7de9cd2d87e91f594e456dab701e803234d62fbfe",
+      "summary": "Task outcomes and verification history, including 2026-11-29 profile UPDATE ACL repair, quarantined register-agent source, and developer review-return content preservation."
     },
     {
       "bytes": 640,
@@ -2270,9 +2270,9 @@
       "sha256": "c650cb14684ce06fd9d9ddea10c9b57335fe8a799f02c5e0c92f08b2753872a2"
     },
     {
-      "bytes": 3071,
+      "bytes": 3108,
       "path": "tests/database-runner.test.mjs",
-      "sha256": "c3e96c63021ee41b8e8c4b62d903e73a9691d915f476149ef46feecf985d8cdc",
+      "sha256": "5564401a8a3083876044c57a6e80acfb1e80380fbab0aa44b3bdc1173ad41790",
       "summary": "Loopback admin-role substitution and remote URL safety tests for the isolated SQL runner."
     },
     {
@@ -2532,6 +2532,30 @@
       "bytes": 2354,
       "sha256": "f53003812ece9c300872798a820a3dc6d71f47d3109c75751610626a6c965179",
       "summary": "SQL contract test for the project publication checklist and active phase-scoped unit inventory."
+    },
+    {
+      "path": "supabase/recovered-functions/register-agent/README.md",
+      "bytes": 599,
+      "sha256": "c798dc70361db18c1946d31526de9aab3ea4ebe4853ca70f88c76bea7282d963",
+      "summary": "Provenance and explicit unsafe-to-deploy warning for the archived register-agent source."
+    },
+    {
+      "path": "supabase/recovered-functions/register-agent/index.ts",
+      "bytes": 5103,
+      "sha256": "aa474a5cb599a97d6384fa2be3a255951fe780c173feb345b4d0958612d5124e",
+      "summary": "Archived production register-agent source retained unchanged for hardening review; outside Supabase function discovery."
+    },
+    {
+      "path": "supabase/migrations/20261129120000_restore_users_profile_update_privileges.sql",
+      "bytes": 4062,
+      "sha256": "e0ab3cc3c6cb8f72781c3e63d2bd4e61d32c70579aeb223057a57ccc5dfecc35",
+      "summary": "Additive ACL repair restoring the production 14-column authenticated users_profile UPDATE allowlist after fresh bootstrap defaults."
+    },
+    {
+      "path": "supabase/tests/users_profile_update_privileges.sql",
+      "bytes": 2076,
+      "sha256": "82742b22b1a515d4d00ba09a3fc0e95cf203a964abf8cd9771c2bbdf7c0c3952",
+      "summary": "Rollback-only behavioral privilege contract for anonymous/authenticated users_profile UPDATE boundaries."
     }
   ],
   "generated_by": "codex-init",

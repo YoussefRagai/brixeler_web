@@ -278,6 +278,14 @@ The developer portal uses one canonical `developer_super_admin` role for every c
 
 The pending additive migration `20261125123000_relax_project_type_publication_requirement.sql` replaces the shared project publication check. Active unit types in non-archived phases remain required and must have a label and positive price; area and description are optional to match the save/mobile contract. The redundant project-level `project_types` array no longer blocks readiness, while `checks.project_types` remains as a compatibility alias of unit-inventory readiness. Existing rejected checklists are intentionally not backfilled; resubmission after rollout recalculates the checklist and clears rejection state through the existing service RPC. No live migration or data mutation was performed.
 
+## 2026-11-29 Recovered mobile registration function
+
+The deployed `register-agent` Edge Function source is archived at `supabase/recovered-functions/register-agent/index.ts`, outside Supabase CLI's deployable `supabase/functions` tree. Its README marks it unsafe to deploy pending hardening: it uses unauthenticated service-role account creation, email auto-confirmation, a first-1,000-user scan, short random referral codes, wildcard CORS, and no abuse limit. The recovered source is unchanged; no source-mirroring test remains.
+
 ## 2026-11-25 Mivida publication and release receipt
 
 The Mivida exception was approved through the review RPC. Project and Phase 1 are approved/published, and anonymous mobile reads now show the project, Phase 1, and its unit type. Individual property visibility remains 0 because property approval is a separate boundary. `npm run release:check` passed end-to-end, including 209 tests and the production build. Dashboard commit `6be9e2b` was pushed to `main`; Railway deployment `75bb8054-719f-490e-ba23-a87524ef20bf` is ACTIVE / Deployment successful. Post-deploy browser confirmation remains the only release follow-up.
+
+## 2026-11-29 Fresh-bootstrap profile UPDATE boundary
+
+Fresh staging baselines can inherit Supabase default relation ACLs that grant `UPDATE` on `users_profile` to `anon` and `authenticated`, despite the intended production allowlist. Additive migration `20261129120000_restore_users_profile_update_privileges.sql` repairs the existing relation and column ACLs in one transaction, grants exactly the 14 production profile-edit columns to `authenticated`, preserves `service_role`, and leaves the frozen baseline/global defaults untouched. Rollback-only behavioral coverage is in `supabase/tests/users_profile_update_privileges.sql`; no database application or deployment was performed.
