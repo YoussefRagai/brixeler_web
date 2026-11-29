@@ -43,6 +43,26 @@ test("changes requested returns to preparation instead of appearing as a complet
   assert.ok(nodes.some((node) => node.type === "workflow-button" && node.props.children === "Resubmit for review"));
 });
 
+test("changes requested preserves saved-content completion separately from review stage", () => {
+  const nodes = render("changes_requested", [], {
+    readiness: {
+      score: 100,
+      missing: [],
+      checks: [
+        { label: "Project name", complete: true },
+        { label: "Release phase", complete: true },
+        { label: "Unit inventory", complete: true },
+        { label: "Hero media", complete: false },
+      ],
+    },
+  });
+  const checklist = nodes.find((node) => node.props?.["aria-label"] === "Saved content checks");
+  assert.ok(checklist);
+  assert.equal(checklist.props.children.length, 4);
+  assert.ok(nodes.some((node) => node.props?.children === "Saved content"));
+  assert.ok(nodes.some((node) => typeof node.props?.children === "string" && node.props.children.includes("change request affects review status")));
+});
+
 test("readiness issues link to editable project sections and demo visibility is explicit", () => {
   const nodes = render("draft", ["Hero media", "Unit details", "Phase"], { isDemo: true });
   const links = nodes.filter((node) => node.type === "a").map((node) => node.props.href);

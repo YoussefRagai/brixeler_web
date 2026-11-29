@@ -80,10 +80,10 @@
       "summary": "# Security Scanning This repo is wired for practical vulnerability checks."
     },
     {
-      "bytes": 137511,
+      "bytes": 138720,
       "path": "TASK_LOG.md",
-      "sha256": "02c0cab4084285e8f0d7499334cd0d48fcd8ea204c6dcc21ff0ff269a0d23c98",
-      "summary": "Task outcomes and verification history, including 2026-11-25 publication, dashboard audit, and Mivida release receipts."
+      "sha256": "11e436a1d8c428cb7caa443e85eedf151bb49feaba8b32d18dfb40efd1c1222e",
+      "summary": "Task outcomes and verification history, including 2026-11-29 developer review-return content preservation."
     },
     {
       "bytes": 640,
@@ -866,10 +866,10 @@
       "summary": "import DeveloperProjectsPage from \"../page\"; export const dynamic = \"force-dynamic\";"
     },
     {
-      "bytes": 192522,
+      "bytes": 194328,
       "path": "src/app/developer/projects/page.tsx",
-      "sha256": "4e312fb654ffa2075bf9c512adcc0992134ceca24c3a47c40db22361d4b1090e",
-      "summary": "Developer project portal, phase/inventory workspace, phase-scoped readiness, developer/project mobile gates, import feedback, and review routing."
+      "sha256": "a8c53c543c14696e8ef9dd799b6df782acecf38ab54e0ca89ec38f75b3dbee48",
+      "summary": "Developer project portal, phase/inventory workspace, phase-scoped readiness, saved-content review checks, exact feedback routing, developer/project mobile gates, and import feedback."
     },
     {
       "path": "src/app/developer/support/[ticketId]/page.tsx",
@@ -1196,16 +1196,16 @@
       "summary": "\"use client\"; import { useEffect, useState, type ReactNode } from \"react\";"
     },
     {
-      "bytes": 6019,
+      "bytes": 7470,
       "path": "src/components/DeveloperPublicationFeedbackPanel.tsx",
-      "sha256": "99133a9c4635bcd9ffc640d1ff30fd70ac36fa314f06da006878eda59b7b1931",
-      "summary": "Publication feedback panel with reviewer-reason alignment, stale-note detection, saved-field links, and resolution actions."
+      "sha256": "acddfc4b2a94929939623d7f8ce0841dfe23cc38572c3e288819c483fa7c339e",
+      "summary": "Publication feedback panel with reviewer-reason alignment, stale-note detection, exact saved child-editor links, and resolution actions."
     },
     {
-      "bytes": 6351,
+      "bytes": 7795,
       "path": "src/components/DeveloperPublicationWorkflow.tsx",
-      "sha256": "2256f54ab04595a637e27d77b1c54f83962946120a17a1858e50be91bcb5c179",
-      "summary": "Publication workflow controls, readiness blockers, and resubmission/preservation messaging."
+      "sha256": "c1c6eedbee3fd76ace08f9f95f9d5ff6ef0ba1b1f11ccd166fbfc803d28c70b4",
+      "summary": "Publication workflow controls, saved-content checkmarks, readiness blockers, and resubmission/preservation messaging."
     },
     {
       "bytes": 9622,
@@ -2391,9 +2391,9 @@
     },
     {
       "path": "tests/project-publication-flow.test.mjs",
-      "summary": "Developer project-flow revamp; see 2026-09-08 task log.",
-      "bytes": 3409,
-      "sha256": "ba29d9308b2b62dd3b3873bc823da7a2f607bf1962b25b45589c47da12aaf208"
+      "summary": "Publication stage and saved-content checkmark contracts, including changes-requested resubmission.",
+      "bytes": 4259,
+      "sha256": "6b9362228a5648994e6e4e5967aee97a896f37bbd31e7ed761d01020a9549ad3"
     },
     {
       "bytes": 7523,
@@ -2523,9 +2523,9 @@
     },
     {
       "path": "tests/developer-submission-ux.test.mjs",
-      "bytes": 2447,
-      "sha256": "04ed87b98402f585d8b8d2ffa9cb2161846491f9ed14895ced5ecc36db708098",
-      "summary": "Focused feedback-panel rendering contracts for stale reviewer notes and current blockers."
+      "bytes": 3854,
+      "sha256": "1350d2f549c346783757ed5d41a5e0273e1a74fe70e8abbb68c1ec200fb98b7b",
+      "summary": "Focused feedback-panel rendering contracts for stale reviewer notes, current blockers, and exact phase/unit/variant editor routing."
     },
     {
       "path": "tests/project-publication-contract.test.mjs",

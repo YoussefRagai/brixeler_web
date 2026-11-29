@@ -679,3 +679,11 @@ Append meaningful work after each task.
 - Result: The Mivida exception was approved through the review RPC. The project and Phase 1 are both approved and published; anonymous mobile reads now show the project, Phase 1, and its unit type. Individual property visibility remains at 0, as expected because property approval is separate.
 - Verification: `npm run release:check` passed end-to-end, including 209 tests and the production build. Dashboard commit `6be9e2b` was pushed to `main`; Railway deployment `75bb8054-719f-490e-ba23-a87524ef20bf` is ACTIVE / Deployment successful.
 - Follow-up: Post-deploy browser confirmation remains the only release follow-up. No additional live data mutation was performed in this receipt. Confidence 0.97.
+
+## 2026-11-29 — Developer review-return content preservation
+
+- Task: Keep saved project, phase, unit-type, and variant values reachable after admin requests changes, while separating content completion from the publication review stage.
+- Files: `src/app/developer/projects/page.tsx`, `src/components/DeveloperPublicationFeedbackPanel.tsx`, `src/components/DeveloperPublicationWorkflow.tsx`, and focused UX tests.
+- Result: The review workflow now renders saved-content checks independently of the `changes_requested` stage, child feedback links reopen the exact persisted phase/unit/variant editor, and open child feedback on an unpublished project restores the resubmission state without altering publication gates or saved data. Published projects do not expose the project-level resubmit RPC, which would intentionally clear publication before review.
+- Verification: `npm run test:project-flow` (53/53), `npx tsc --noEmit`, focused ESLint, and `git diff --check` pass. No database, mobile, deployment, or secret changes.
+- Risks/follow-up: The direct editor links rely on the existing server-loaded project graph; archived child-editor edge cases remain outside this focused change. Confidence 0.94.

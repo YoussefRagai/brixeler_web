@@ -6,7 +6,12 @@ type Props = {
   projectId: string;
   phaseId?: string | null;
   status?: string | null;
-  readiness: { score: number; missing: string[] };
+  readiness: {
+    score: number;
+    missing: string[];
+    /** Current saved-content checks. These are independent from admin review status. */
+    checks?: Array<{ label: string; complete: boolean }>;
+  };
   markReadyAction: ServerAction;
   submitAction: ServerAction;
   isDemo?: boolean;
@@ -30,6 +35,7 @@ export function DeveloperPublicationWorkflow({ projectId, phaseId, status, readi
   const canPrepare = ["draft", "ready", "changes_requested"].includes(status ?? "draft");
   const blocked = readiness.missing.length > 0;
   const score = Number.isFinite(readiness.score) ? Math.max(0, Math.min(100, readiness.score)) : 0;
+  const checks = readiness.checks ?? [];
   const issueHref = (issue: string) => {
     const key = issue.toLowerCase();
     const section = /unit|inventory|price|area/.test(key) ? "inventory&inventoryView=types" : /phase/.test(key) ? "phases" : "settings";
@@ -60,6 +66,22 @@ export function DeveloperPublicationWorkflow({ projectId, phaseId, status, readi
           <span className="text-xs text-neutral-500">{blocked ? `${readiness.missing.length} to complete` : "Checks complete"}</span>
         </div>
         <div role="progressbar" aria-label="Project completeness" aria-valuenow={score} aria-valuemin={0} aria-valuemax={100} className="mt-3 h-1.5 overflow-hidden rounded-full bg-neutral-100"><span className="block h-full rounded-full bg-neutral-900" style={{ width: `${score}%` }} /></div>
+        {checks.length ? (
+          <div className="mt-4 rounded-xl border border-black/5 bg-neutral-50 p-3">
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-neutral-400">Saved content</p>
+            <p className="mt-1 text-xs leading-5 text-neutral-500">These checks reflect the project, phase, and inventory data saved now. A change request affects review status, not the content already completed.</p>
+            <ul className="mt-3 grid gap-2 sm:grid-cols-2" aria-label="Saved content checks">
+              {checks.map((check) => (
+                <li key={check.label} className={`flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium ${check.complete ? "bg-emerald-50 text-emerald-800" : "bg-white text-neutral-500"}`}>
+                  <span className={`grid size-5 shrink-0 place-items-center rounded-full ${check.complete ? "bg-emerald-600 text-white" : "border border-black/15 text-neutral-400"}`} aria-hidden="true">
+                    {check.complete ? <Check size={12} /> : <span className="size-1.5 rounded-full bg-current" />}
+                  </span>
+                  {check.label}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
         {blocked ? (
           <ul className="mt-3 divide-y divide-black/5">
             {readiness.missing.map((issue) => <li key={issue}><a href={issueHref(issue)} className="flex min-h-11 items-center justify-between gap-3 py-2 text-sm text-neutral-700 hover:text-black"><span>{displayIssue(issue)}</span><ChevronRight size={15} aria-hidden="true" /></a></li>)}

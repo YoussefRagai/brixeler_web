@@ -13,7 +13,7 @@ import { DeveloperPublicationWorkflow } from "@/components/DeveloperPublicationW
 import { DeveloperActivityTimeline } from "@/components/DeveloperActivityTimeline";
 import { DeveloperVersionHistory } from "@/components/DeveloperVersionHistory";
 import { DeveloperTemplateManager } from "@/components/DeveloperTemplateManager";
-import { DeveloperPublicationFeedbackPanel } from "@/components/DeveloperPublicationFeedbackPanel";
+import { DeveloperPublicationFeedbackPanel, type DeveloperPublicationFeedbackTarget } from "@/components/DeveloperPublicationFeedbackPanel";
 import { DeveloperPriceHistoryPanel } from "@/components/DeveloperPriceHistoryPanel";
 import { ProjectImportPanel } from "@/components/ProjectImportPanel";
 import { DeveloperTemplateWorkspace, type TemplateWorkspaceProject } from "@/components/DeveloperTemplateWorkspace";
@@ -451,7 +451,15 @@ const getProjectReadiness = (project: ProjectReadinessInput) => {
   const score = missing.length === 1 && missing[0] === "Hero media"
     ? 95
     : Math.round((complete / checks.length) * 100);
-  return { score, missing, hasHero };
+  return {
+    score,
+    missing,
+    hasHero,
+    // Keep saved-content completion separate from the admin publication
+    // state. A change request should not make already-entered content look
+    // unfinished when the developer returns to address the note.
+    checks: checks.map(([label, complete]) => ({ label, complete })),
+  };
 };
 
 const normalizeProjectName = (value?: string | null) => value?.trim().toLocaleLowerCase().replace(/\s+/g, " ") ?? "";
@@ -633,6 +641,15 @@ export default async function DeveloperProjectsPage({
     ? projects.find((project) => project.id === selectedProjectId)
     : undefined;
   const selectedProjectPhases = (selectedProject?.developer_project_phases ?? []) as DeveloperProjectPhase[];
+  const feedbackTargets: Record<string, DeveloperPublicationFeedbackTarget> = {};
+  for (const phase of selectedProjectPhases) feedbackTargets[phase.id] = { phaseId: phase.id };
+  for (const unit of selectedProject?.project_unit_types ?? []) {
+    if (!unit.id) continue;
+    feedbackTargets[unit.id] = { phaseId: unit.phase_id ?? null, unitTypeId: unit.id };
+    for (const variant of unit.project_unit_variants ?? []) {
+      if (variant.id) feedbackTargets[variant.id] = { phaseId: unit.phase_id ?? null, unitTypeId: unit.id };
+    }
+  }
   const activeProjectPhases = selectedProjectPhases
     .filter((phase) => !phase.archived_at && phase.lifecycle_state !== "archived")
     .sort((a, b) => a.phase_order - b.phase_order);
@@ -781,6 +798,17 @@ export default async function DeveloperProjectsPage({
     ...inventoryRows.map((row) => row.id),
   ]);
   const projectVersions = allProjectVersions.filter((version) => workspaceEntityIds.has(version.entity_id));
+  const childChangesRequested = selectedProjectPhases.some((phase) => phase.publication_status === "changes_requested" || phase.approval_status === "rejected") || projectFeedback.some((item) => item.status === "open" && item.entity_id !== selectedProjectId);
+  const projectWorkflowStatus = selectedProject?.publication_status ?? (selectedProject?.approval_status === "rejected" ? "changes_requested" : selectedProject?.approval_status === "approved" ? "approved" : "draft");
+  // A child note on a submitted project needs the resubmission path, but do
+  // not expose the project-level submit RPC for an already published project:
+  // that RPC intentionally clears project publication before re-review.
+  const canResubmitAfterChildFeedback = projectWorkflowStatus !== "approved" && projectWorkflowStatus !== "published" && selectedProject?.lifecycle_state !== "published";
+  const selectedWorkflowStatus = selectedProject?.lifecycle_state === "archived"
+    ? "archived"
+    : childChangesRequested && canResubmitAfterChildFeedback
+      ? "changes_requested"
+      : projectWorkflowStatus;
   const inventoryRowsRevision = inventoryRows
     .map((row) => `${row.id}:${row.updated_at ?? ""}:${row.availability_state}:${row.active_hold?.id ?? ""}:${row.active_hold?.status ?? ""}`)
     .join("|");
@@ -961,7 +989,7 @@ export default async function DeveloperProjectsPage({
             <DeveloperPublicationWorkflow
               projectId={selectedProjectId}
               phaseId={selectedPhaseId}
-              status={selectedProject?.lifecycle_state === "archived" ? "archived" : selectedProject?.publication_status ?? (selectedProject?.approval_status === "rejected" ? "changes_requested" : selectedProject?.approval_status === "approved" ? "approved" : "draft")}
+              status={selectedWorkflowStatus}
               readiness={selectedReadiness}
               markReadyAction={markProjectReadyAction}
               submitAction={submitProjectForReviewAction}
@@ -971,7 +999,7 @@ export default async function DeveloperProjectsPage({
 
           {workspaceSection === "review" ? (
             <section id="project-review" className="grid scroll-mt-24 gap-4 lg:grid-cols-2" aria-label="Project review details">
-              <DeveloperPublicationFeedbackPanel projectId={selectedProjectId} phaseId={selectedPhaseId} feedback={projectFeedback} resolveAction={resolveFeedbackAction} rejectionReason={selectedProject?.rejection_reason} readinessMissing={selectedReadiness?.missing} />
+              <DeveloperPublicationFeedbackPanel projectId={selectedProjectId} phaseId={selectedPhaseId} feedback={projectFeedback} feedbackTargets={feedbackTargets} resolveAction={resolveFeedbackAction} rejectionReason={selectedProject?.rejection_reason} readinessMissing={selectedReadiness?.missing} />
               <DeveloperVersionHistory projectId={selectedProjectId} phaseId={selectedPhaseId} versions={projectVersions} restoreAction={restoreInventoryVersionAction} />
             </section>
           ) : null}
@@ -1284,7 +1312,7 @@ export default async function DeveloperProjectsPage({
       ) : null}
 
       {showVariantWizard && modalUnitTypeId && selectedProjectId && !showCreateWizard && setupStep !== "types" ? (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-4">
+        <div id="variant-wizard" className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-4">
           <a
             href={`/developer/projects?project=${selectedProjectId}&${projectSectionQuery("inventory", { inventoryView: "types", phaseId: selectedPhaseId })}#project-inventory`}
             aria-label="Close variant wizard"
