@@ -289,3 +289,7 @@ The Mivida exception was approved through the review RPC. Project and Phase 1 ar
 ## 2026-11-29 Fresh-bootstrap profile UPDATE boundary
 
 Fresh staging baselines can inherit Supabase default relation ACLs that grant `UPDATE` on `users_profile` to `anon` and `authenticated`, despite the intended production allowlist. Additive migration `20261129120000_restore_users_profile_update_privileges.sql` repairs the existing relation and column ACLs in one transaction, grants exactly the 14 production profile-edit columns to `authenticated`, preserves `service_role`, and leaves the frozen baseline/global defaults untouched. Rollback-only behavioral coverage is in `supabase/tests/users_profile_update_privileges.sql`; no database application or deployment was performed.
+
+## 2026-11-30 Agent experience staging contract
+
+Migration `20261130120000_agent_experience.sql` adds one `public.agent_experience` row per `auth.users` identity, checks the mobile years/work-mode keys, forces owner RLS, grants authenticated SELECT plus column-scoped INSERT/UPDATE after revoking fresh-bootstrap relation ACLs, and uses the existing `update_updated_at_column` trigger. Root applied it only to isolated Free staging project `fnutkrkyyplefqebottt`; the rollback-only `supabase/tests/agent_experience_contracts.sql` passed, synthetic QA REST auth/read/insert/update returned `200/200/201/200`, and the QA row was deleted with count `0`. Staging ledger version/name is `20261130120000` / `agent_experience`; production is untouched and other pending migrations remain unapplied.

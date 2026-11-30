@@ -1,5 +1,5 @@
 {
-  "file_count": 426,
+  "file_count": 428,
   "files": [
     {
       "bytes": 10244,
@@ -8,10 +8,10 @@
       "summary": "\u0000\u0000\u0000\u0001Bud1\u0000\u0000 \u0000\u0000\u0000\b\u0000\u0000\u0000 \u0000\u0000\u0000\u0010 \u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\b\u0000\u0000\u0000\b\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0000\u0000\u0000\u0000,\u0000\u0000\u0000\u0001\u0000\u0000\u0010\u0000\u0000.\u0000l\u0000o\u0000c\u0000a\u0000l\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
     },
     {
-      "bytes": 51085,
+      "bytes": 51878,
       "path": ".context/repo_summary.md",
-      "sha256": "98cff324fca8848c9e6e2b7f2a96228601509a365bc29cbda58a56a377a5f281",
-      "summary": "Compressed repository state including 2026-11-29 profile UPDATE ACL repair, quarantined register-agent source, developer review-return content preservation, publication-type correction, and Mivida release receipts."
+      "sha256": "02f92c4967d443c4f6fb8b578b79eb657d70dbcf8d5d70fa91f187c91ae0322a",
+      "summary": "Compressed repository state including staging validation of the 2026-11-30 narrow-ACL agent experience contract, profile UPDATE ACL repair, quarantined register-agent source, publication correction, and release receipts."
     },
     {
       "bytes": 1503,
@@ -50,10 +50,10 @@
       "summary": "# Council Protocol Use external agents for bounded, cheap, or repetitive work. Codex keeps final architecture, safety, and integration judgment."
     },
     {
-      "bytes": 26044,
+      "bytes": 26620,
       "path": "DECISIONS.md",
-      "sha256": "62d0fc9d55ebd32b6389692d973abac2426ec0df7f5c36197d2304e3f0813c9d",
-      "summary": "Architecture decisions, including quarantined registration source, fresh-bootstrap profile UPDATE ACL repair, publication checklist semantics, fail-closed cleanup ordering, retained parents, and release state."
+      "sha256": "604f53439c0bcdefc491d941fd88732b174c4866498816f0e098cdc158f4b829",
+      "summary": "Architecture decisions, including the narrow-ACL agent experience staging contract, quarantined registration source, profile UPDATE ACL repair, publication checklist semantics, fail-closed cleanup ordering, retained parents, and release state."
     },
     {
       "path": "HANDOVER.md",
@@ -62,10 +62,10 @@
       "sha256": "eda3c630c36e441caf39b4793345c295f8c9484a1521485ccedb8935aee3b8d1"
     },
     {
-      "bytes": 27849,
+      "bytes": 28543,
       "path": "PROJECT_MAP.md",
-      "sha256": "69a6aca3ec2f30e9e287819788c1c916e470be8fee50340e5acc469e56d3e3cc",
-      "summary": "Repository map including project publication contracts, shared upload limits, and dashboard/partial-cleanup handoff paths."
+      "sha256": "fdee8211ab82cf541403bde9025f068fd0266925abec2a9dedc8dde1821ff5fe",
+      "summary": "Repository map including the staging-validated narrow-ACL agent experience contract, project publication contracts, shared upload limits, and dashboard/partial-cleanup handoff paths."
     },
     {
       "bytes": 768,
@@ -80,10 +80,10 @@
       "summary": "# Security Scanning This repo is wired for practical vulnerability checks."
     },
     {
-      "bytes": 143358,
+      "bytes": 145110,
       "path": "TASK_LOG.md",
-      "sha256": "e7ffbe0ff61a37f84598eff7de9cd2d87e91f594e456dab701e803234d62fbfe",
-      "summary": "Task outcomes and verification history, including 2026-11-29 profile UPDATE ACL repair, quarantined register-agent source, and developer review-return content preservation."
+      "sha256": "356b5a2d6235ef9002cf3151bb874f7229705edec327b3063e9a2a085c1e6a5f",
+      "summary": "Task outcomes and verification history, including staging validation of the 2026-11-30 narrow-ACL agent experience contract, profile UPDATE ACL repair, quarantined register-agent source, and developer review-return content preservation."
     },
     {
       "bytes": 640,
@@ -2556,6 +2556,18 @@
       "bytes": 2076,
       "sha256": "82742b22b1a515d4d00ba09a3fc0e95cf203a964abf8cd9771c2bbdf7c0c3952",
       "summary": "Rollback-only behavioral privilege contract for anonymous/authenticated users_profile UPDATE boundaries."
+    },
+    {
+      "path": "supabase/migrations/20261130120000_agent_experience.sql",
+      "bytes": 1698,
+      "sha256": "91fa7e133afa0ca22b6a2f9d48c07ac7e8a2d62af261b52ba304b1563811f2cb",
+      "summary": "Owner-scoped agent experience table with mobile selection checks, forced RLS, narrow authenticated column ACLs, and the shared timestamp trigger."
+    },
+    {
+      "path": "supabase/tests/agent_experience_contracts.sql",
+      "bytes": 12205,
+      "sha256": "ae106076270f23d2b3d7a19c74b608ad0a57d5a0783751d8546f61c1b5cfd8f9",
+      "summary": "Rollback-only agent experience schema, narrow column ACLs, owner-RLS, protected timestamp behavior, validation, cascade, and fixture rollback contract."
     }
   ],
   "generated_by": "codex-init",
