@@ -1,5 +1,10 @@
 # Repo Summary: brixeler-web
 
+## 2026-11-30 pending authenticated gift-claim guard
+
+- Additive migration `20261130140000_restore_gift_claim_account_guard.sql` repairs the regression where `20260829120000_growth_shared_data_model.sql` replaced the earlier suspension-guarded `create_gift_claim(uuid,uuid)` wrapper. It renames the latest Growth implementation to the established internal implementation name, preserves its body and service-role behavior, and recreates the public SECURITY DEFINER wrapper with `current_account_not_suspended()` plus authenticated/service-role grants. The older pre-Growth implementation is retained under a legacy internal name and is not directly executable by authenticated callers.
+- Rollback-only coverage is in `supabase/tests/gift_claim_account_guard_contracts.sql`: catalog wrapper/delegation/grant assertions, active owner success and eligibility consumption, cross-owner denial, suspended denial, and no claim/eligibility mutation on denial. No staging or production application occurred; local Docker remains unavailable.
+
 ## 2026-11-30 pending initial CIL database contract
 
 - Additive migration `20261130130000_initial_cil_submission.sql` is prepared for root review but has not been applied to staging or production. It adds nullable `deal_stage_entries.project_id` with an `ON DELETE SET NULL` FK so legacy rows/direct inserts remain compatible, a server-only SHA-256 request receipt, and authenticated `submit_initial_cil(uuid, uuid, numeric, text, text, text, text, text[])`.

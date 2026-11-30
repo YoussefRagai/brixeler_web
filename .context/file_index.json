@@ -1,5 +1,5 @@
 {
-  "file_count": 430,
+  "file_count": 432,
   "files": [
     {
       "bytes": 10244,
@@ -8,10 +8,10 @@
       "summary": "\u0000\u0000\u0000\u0001Bud1\u0000\u0000 \u0000\u0000\u0000\b\u0000\u0000\u0000 \u0000\u0000\u0000\u0010 \u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\b\u0000\u0000\u0000\b\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0000\u0000\u0000\u0000,\u0000\u0000\u0000\u0001\u0000\u0000\u0010\u0000\u0000.\u0000l\u0000o\u0000c\u0000a\u0000l\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
     },
     {
-      "bytes": 54222,
+      "bytes": 55256,
       "path": ".context/repo_summary.md",
-      "sha256": "a3d2bc312e0bf79519632421787baf6158e261894c7bb49c4bdf5800bbf0dc0c",
-      "summary": "Compressed repository state including the pending initial CIL RPC, private document bucket, receipt fingerprint, SQL contract, and no-apply staging handoff."
+      "sha256": "0eea9bdea86b44691b49c7069763e07547cfae32ca0031fb59f338f111effee7",
+      "summary": "Compressed repository state including the pending gift-claim account guard, initial CIL RPC, private document bucket, receipt fingerprint, SQL contracts, and no-apply staging handoff."
     },
     {
       "bytes": 1503,
@@ -50,10 +50,10 @@
       "summary": "# Council Protocol Use external agents for bounded, cheap, or repetitive work. Codex keeps final architecture, safety, and integration judgment."
     },
     {
-      "bytes": 27559,
+      "bytes": 28310,
       "path": "DECISIONS.md",
-      "sha256": "1d881f2f70e513fadf6432cb97dc293ba0c15bd67e71bae3892ca21a9b4094a0",
-      "summary": "Architecture decisions including the additive idempotent initial CIL RPC, nullable project compatibility link, and private owner-first documents."
+      "sha256": "a50fdd8304da96ed0ec21c3abd195f6f0b825b2331be983508ba938212421a2c",
+      "summary": "Architecture decisions including the additive gift-claim account guard, idempotent initial CIL RPC, nullable project compatibility link, and private owner-first documents."
     },
     {
       "path": "HANDOVER.md",
@@ -62,10 +62,10 @@
       "sha256": "eda3c630c36e441caf39b4793345c295f8c9484a1521485ccedb8935aee3b8d1"
     },
     {
-      "bytes": 30176,
+      "bytes": 30698,
       "path": "PROJECT_MAP.md",
-      "sha256": "1de358a8c76abee5e68e6fea9dc914f60a56ad760e923a951b9619de515265cf",
-      "summary": "Repository map updated with the pending additive initial CIL submission RPC, private document bucket, and rollback-only SQL contract."
+      "sha256": "d0235408f18decabf2abaa2e68b5de6edc2f626116b5c7b50ffcf8e027a27536",
+      "summary": "Repository map updated with the pending additive gift-claim account guard, initial CIL submission RPC, private document bucket, and rollback-only SQL contracts."
     },
     {
       "bytes": 768,
@@ -80,10 +80,10 @@
       "summary": "# Security Scanning This repo is wired for practical vulnerability checks."
     },
     {
-      "bytes": 149751,
+      "bytes": 151336,
       "path": "TASK_LOG.md",
-      "sha256": "3f2f4c48638b7b3fe9a0c177960730ab357474a6fcea99f1b22b267e6c1307f9",
-      "summary": "Task outcomes and verification history, including the pending initial CIL database contract and local PostgreSQL contract-harness execution."
+      "sha256": "908dd84b6bb63627efbd3451ac6f9e89d1a5c94beff715dcd5dbeab488b7d943",
+      "summary": "Task outcomes and verification history, including the pending gift-claim account guard, initial CIL database contract, and local PostgreSQL contract-harness execution."
     },
     {
       "bytes": 640,
@@ -2580,6 +2580,18 @@
       "path": "supabase/tests/initial_cil_submission_contracts.sql",
       "sha256": "dd72b5b9c66f7a8bbd9459c1f322648d0aef06e693f2ecea8d046ee1f44979c9",
       "summary": "Rollback-only initial CIL contract covering grants, private storage, published inventory gates, auth binding, idempotency/conflicts, legacy inserts, and atomic rollback."
+    },
+    {
+      "bytes": 1324,
+      "path": "supabase/migrations/20261130140000_restore_gift_claim_account_guard.sql",
+      "sha256": "6e41052cff1415d536050fe028e4323114e2f04324905168d7d092900c82349e",
+      "summary": "Additive SECURITY DEFINER gift-claim wrapper restoring authenticated active-account enforcement while preserving the Growth implementation and service-role behavior."
+    },
+    {
+      "bytes": 6694,
+      "path": "supabase/tests/gift_claim_account_guard_contracts.sql",
+      "sha256": "a3cd4c796e3cd6659146c0335227600d565d576e2d2f98af474baeaf1ad2ec81",
+      "summary": "Rollback-only gift-claim contract covering wrapper delegation/grants, unauthenticated denial, active owner success, cross-owner denial, suspended denial, and no persisted denied claim."
     }
   ],
   "generated_by": "codex-init",
