@@ -1,5 +1,11 @@
 # Repo Summary: brixeler-web
 
+## 2026-11-30 pending initial CIL database contract
+
+- Additive migration `20261130130000_initial_cil_submission.sql` is prepared for root review but has not been applied to staging or production. It adds nullable `deal_stage_entries.project_id` with an `ON DELETE SET NULL` FK so legacy rows/direct inserts remain compatible, a server-only SHA-256 request receipt, and authenticated `submit_initial_cil(uuid, uuid, numeric, text, text, text, text, text[])`.
+- The RPC derives project/developer names only from an active, published, approved, non-demo project/developer with current published inventory; binds the agent to `auth.uid()`, requires `current_account_not_suspended()` plus an active/verified profile before any receipt retry return, normalizes/validates amount and client fields, uses server-owned `CIL`/`Submitted`/`bank_transfer`/null-source defaults, and returns only id/project/stage/status/timestamps. Repeated canonical arguments return the original row; a changed fingerprint conflicts. Existing public document buckets are not accepted.
+- Optional document paths use a new private `cil-initial-docs` bucket (5 MiB, PDF/JPEG/PNG/WebP) with first-folder/owner policies and an existence/ownership check inside the RPC. The receipt stores a digest rather than client PII. Rollback-only coverage is in `supabase/tests/initial_cil_submission_contracts.sql`; local Docker was unavailable, so execution remains parent-owned.
+
 ## 2026-11-30 isolated staging migration replay
 
 - Root replayed the complete post-baseline migration chain against isolated Free staging `fnutkrkyyplefqebottt` with Supabase CLI 2.116.0. Dry-run and `--yes` apply both passed; the dry-run proposed exactly 46 files (45 missing post-baseline migrations plus `20261129120000_restore_users_profile_update_privileges`), the application exited 0, and the staging ledger now has 68 entries.
