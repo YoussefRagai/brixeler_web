@@ -8,11 +8,21 @@ select set_config('initial_cil.draft_project_id', '97000000-0000-0000-0000-00000
 select set_config('initial_cil.phase_id', '97000000-0000-0000-0000-000000000131', true);
 select set_config('initial_cil.unit_type_id', '97000000-0000-0000-0000-000000000141', true);
 select set_config('initial_cil.request_id', '97000000-0000-0000-0000-000000000151', true);
+select set_config('initial_cil.admin_id', '97000000-0000-0000-0000-000000000103', true);
 
 insert into auth.users(id)
 values
   (current_setting('initial_cil.owner_id')::uuid),
-  (current_setting('initial_cil.other_id')::uuid);
+  (current_setting('initial_cil.other_id')::uuid),
+  (current_setting('initial_cil.admin_id')::uuid);
+
+insert into public.admins(id, role, roles, is_active)
+values (
+  current_setting('initial_cil.admin_id')::uuid,
+  'super_admin',
+  array['super_admin'::public.admin_role],
+  true
+);
 
 insert into public.users_profile(
   id, first_name_en, last_name_en, first_name_ar, last_name_ar, phone,
@@ -39,19 +49,27 @@ values (
 );
 
 insert into public.developer_projects(
-  id, developer_id, name, approval_status, lifecycle_state,
-  published_at, publication_status, is_demo
+  id, developer_id, name, description, hero_media, location,
+  approval_status, lifecycle_state, published_at, publication_status, is_demo
 )
 values
   (
     current_setting('initial_cil.project_id')::uuid,
     current_setting('initial_cil.developer_id')::uuid,
-    'Initial CIL Project', 'approved', 'published', now(), 'published', false
+    'Initial CIL Project',
+    'A complete project fixture for the initial CIL contract.',
+    '{"heroImageUrl":"https://example.invalid/initial-cil-hero.png"}'::jsonb,
+    'Initial CIL City',
+    'pending', 'draft', null, 'draft', false
   ),
   (
     current_setting('initial_cil.draft_project_id')::uuid,
     current_setting('initial_cil.developer_id')::uuid,
-    'Unpublished CIL Project', 'pending', 'draft', null, 'draft', false
+    'Unpublished CIL Project',
+    'An unpublished project fixture.',
+    '{"heroImageUrl":"https://example.invalid/unpublished-cil-hero.png"}'::jsonb,
+    'Unpublished CIL City',
+    'pending', 'draft', null, 'draft', false
   );
 
 insert into public.developer_project_phases(
@@ -61,7 +79,7 @@ insert into public.developer_project_phases(
 values (
   current_setting('initial_cil.phase_id')::uuid,
   current_setting('initial_cil.project_id')::uuid,
-  'Initial Phase', 90, false, 'published', 'approved', now(), null
+  'Initial Phase', 90, false, 'draft', 'pending', null, null
 );
 
 insert into public.project_unit_types(
@@ -74,12 +92,43 @@ values (
   'Apartment', 100000
 );
 
--- Inventory writes intentionally send a published project back through review.
--- Re-establish the approved/public fixture after all inventory rows are seeded.
-update public.developer_projects
-set approval_status = 'approved', lifecycle_state = 'published',
-    published_at = now(), publication_status = 'published'
-where id = current_setting('initial_cil.project_id')::uuid;
+-- Inventory writes leave the project in review. Use the real service review
+-- boundary to approve it; its publication triggers then publish the active
+-- phase that owns the seeded unit type.
+set local role service_role;
+select set_config('request.jwt.claim.role', 'service_role', true);
+select public.review_developer_project(
+  current_setting('initial_cil.project_id')::uuid,
+  current_setting('initial_cil.admin_id')::uuid,
+  'approved',
+  null
+);
+reset role;
+
+do $$
+begin
+  if not exists (
+    select 1
+    from public.developer_projects project
+    where project.id = current_setting('initial_cil.project_id')::uuid
+      and project.approval_status = 'approved'
+      and project.lifecycle_state = 'published'
+      and project.published_at is not null
+      and project.publication_status = 'published'
+  ) or not exists (
+    select 1
+    from public.developer_project_phases phase
+    where phase.id = current_setting('initial_cil.phase_id')::uuid
+      and phase.approval_status = 'approved'
+      and phase.lifecycle_state = 'published'
+      and phase.published_at is not null
+      and phase.publication_status = 'published'
+      and phase.archived_at is null
+  ) then
+    raise exception 'Review approval did not publish the CIL project and active phase';
+  end if;
+end;
+$$;
 
 do $$
 declare

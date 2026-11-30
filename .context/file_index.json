@@ -80,9 +80,9 @@
       "summary": "# Security Scanning This repo is wired for practical vulnerability checks."
     },
     {
-      "bytes": 149551,
+      "bytes": 149751,
       "path": "TASK_LOG.md",
-      "sha256": "b57d207cdf24e48f54cd59ebf325d914e24ceab54744925b5373a98ba757621e",
+      "sha256": "3f2f4c48638b7b3fe9a0c177960730ab357474a6fcea99f1b22b267e6c1307f9",
       "summary": "Task outcomes and verification history, including the pending initial CIL database contract and local PostgreSQL contract-harness execution."
     },
     {
@@ -2576,9 +2576,9 @@
       "summary": "Additive initial CIL schema/RPC: nullable project FK, private document bucket, owner policies, SHA-256 idempotency receipt, and authenticated SECURITY DEFINER submit function."
     },
     {
-      "bytes": 16782,
+      "bytes": 18362,
       "path": "supabase/tests/initial_cil_submission_contracts.sql",
-      "sha256": "04397e142e0ba973b114f7fde4bb35844c3ec053615fca5d5e83cf25b9818767",
+      "sha256": "dd72b5b9c66f7a8bbd9459c1f322648d0aef06e693f2ecea8d046ee1f44979c9",
       "summary": "Rollback-only initial CIL contract covering grants, private storage, published inventory gates, auth binding, idempotency/conflicts, legacy inserts, and atomic rollback."
     }
   ],
