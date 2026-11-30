@@ -1,5 +1,13 @@
 # Task Log
 
+## 2026-11-30 — Agent experience staging contract
+
+- Task: Add the minimal owner-scoped `public.agent_experience` migration for the mobile Experience preview and a meaningful rollback-only SQL contract test, ready for first application to isolated staging.
+- Files: `supabase/migrations/20261130120000_agent_experience.sql`, `supabase/tests/agent_experience_contracts.sql`, and project memory (`PROJECT_MAP.md`, `DECISIONS.md`, `.context/repo_summary.md`, `.context/file_index.json`).
+- Result: The table is one row per `auth.users` identity with the exact years/work-mode checks, timestamp defaults, forced owner RLS, authenticated SELECT plus column-scoped INSERT/UPDATE grants (protecting `user_id`, `created_at`, and `updated_at`), the existing `update_updated_at_column` trigger, and no anonymous/broad relation grants or service-role function. The test checks RLS/policies/ACLs, protected-column denial, owner success, server timestamp behavior, cross-owner denial, invalid values, Auth cascade, and rolls all fixtures back.
+- Verification: `git diff --check` passed. Root applied `20261130120000_agent_experience.sql` to isolated Free staging project `fnutkrkyyplefqebottt` via `psql` (PASS), ran `supabase/tests/agent_experience_contracts.sql` rollback-only (PASS), and verified synthetic QA REST auth/read/insert/update statuses `200/200/201/200` (PASS). The QA experience row was deleted and read back at count `0`; the staging ledger records version `20261130120000` / name `agent_experience`.
+- Risks/follow-ups: Production was untouched; other pending migrations remain unapplied and this receipt covers only the isolated staging rollout. No local Docker validation was available (`supabase status` could not inspect container health).
+
 ## 2026-11-25 — Final exact developer cleanup receipt
 
 - After a rollback-only rehearsal exposed two agent-owned properties linked through target project/phase parents, root reran the guarded canonical Supabase transaction with the graph correction. The exact 12-company complement was removed: 12 developer rows, 9 memberships, 21 projects, 25 phases, 20 unit types, 2 variants, and 10 company-owned properties. Two agent-owned properties were retained; their full rows and all non-parent fields remained unchanged apart from the expected automatic `updated_at` timestamp, with only `project_id`/`phase_id` nulled to detach removed parents. Six non-demo target memberships used the designed service-role flag-only path for the valid prelaunch batch.
