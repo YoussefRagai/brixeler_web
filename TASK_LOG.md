@@ -727,3 +727,10 @@ Append meaningful work after each task.
 - Result: The exact 5,103-byte recovered source is archived outside `supabase/functions`; the README explicitly blocks deployment and records unauthenticated service-role creation, email auto-confirmation, incomplete duplicate scan, weak referral codes, wildcard CORS, and absent abuse limits. The source-mirroring test was removed per review guidance.
 - Verification: Archive SHA-256 remains `aa474a5cb599a97d6384fa2be3a255951fe780c173feb345b4d0958612d5124e`; deployable source path is absent; privilege migration/test remain untouched. No database or deployment action was performed by this quarantine pass.
 - Staging handoff: Parent applied the profile-privilege migration out-of-band to isolated staging only; its rollback-only SQL suite passed, and app-role runtime checks denied `account_status` UPDATE while allowing `display_name`. The staging ledger still has only the 21 historical entries, so this is pending the full newer migration chain and is not represented as a repository deployment.
+
+## 2026-11-30 — Developer contract rebaseline staging receipt
+
+- Task: Rebaseline the developer journey and role/tenant SQL contracts to the canonical `developer_super_admin` role while preserving tenant-bound denial assertions.
+- Files: `supabase/tests/developer_journey_contracts.sql` and `supabase/tests/developer_role_tenant_contracts.sql`.
+- Verification: Both rollback-only contracts passed against isolated staging project `fnutkrkyyplefqebottt` after the full migration-chain replay. The hosted push-notification contract remains local-only because it depends on safely stubbing `net.http_post`.
+- Scope: No production migration, application code, hosted push suite, deployment, commit, or push changed in this receipt. Confidence 0.98.

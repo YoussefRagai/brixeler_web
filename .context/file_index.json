@@ -80,10 +80,10 @@
       "summary": "# Security Scanning This repo is wired for practical vulnerability checks."
     },
     {
-      "bytes": 146405,
+      "bytes": 147153,
       "path": "TASK_LOG.md",
-      "sha256": "a5f0bdc9c5736935a902395dbc234fdd7599581f7db2641863d101d59d1fbd1e",
-      "summary": "Task outcomes and verification history, including the 2026-11-30 isolated 46-file migration replay into Free staging, staging validation of the narrow-ACL agent experience contract, profile UPDATE ACL repair, quarantined register-agent source, and developer review-return content preservation."
+      "sha256": "bb4b7365444c735325f9f4709cc1b981ab5d2e311ad87c3fcfdb2c334bca2eac",
+      "summary": "Task outcomes and verification history, including the 2026-11-30 isolated full-chain staging replay, canonical developer contract receipt, profile UPDATE ACL repair, quarantined register-agent source, and developer review-return content preservation."
     },
     {
       "bytes": 640,
@@ -2181,9 +2181,9 @@
     },
     {
       "path": "supabase/tests/developer_journey_contracts.sql",
-      "summary": "Launch verification and selective release; see task log.",
-      "bytes": 29178,
-      "sha256": "79ba2d9e78bc91a2ebf6ef2eea563f6d2b7f1a3f24e8600d40f70364eb19dc9a"
+      "summary": "Executable invitation, profile, project/phase/inventory, publication, and mobile lead contracts aligned to the canonical developer role and tenant boundaries.",
+      "bytes": 29693,
+      "sha256": "cc2d7ea33b407bce6117adc410efb047eae93819ea720eba211038833af08cdb"
     },
     {
       "bytes": 4511,
@@ -2198,10 +2198,10 @@
       "summary": "begin; insert into auth.users(id, email)"
     },
     {
-      "bytes": 17797,
+      "bytes": 18461,
       "path": "supabase/tests/developer_role_tenant_contracts.sql",
-      "sha256": "8c5fc2e6845f2675b66fb89521d2dd342b008616c5c77c7d2781b4ad817e4afc",
-      "summary": "Executable developer role, tenant, atomicity, demo, and mobile RLS contracts."
+      "sha256": "6d917623c9ffbdcd00a862fee799306ef3665f172489cf16a42ebbddeff0cbb4",
+      "summary": "Executable canonical developer role, tenant, atomicity, demo, and mobile RLS contracts."
     },
     {
       "path": "supabase/tests/developer_support_workflow.sql",

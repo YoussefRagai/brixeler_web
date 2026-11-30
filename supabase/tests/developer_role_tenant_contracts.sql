@@ -1,4 +1,4 @@
--- Focused production contracts for the closed developer roles, tenant-bound
+-- Focused production contracts for the canonical developer role, tenant-bound
 -- project/inventory writes, atomic workspace batches, and mobile visibility.
 begin;
 
@@ -30,8 +30,8 @@ insert into public.developer_accounts(
 )
 values
   ('99000000-0000-4000-8000-000000000001', '98000000-0000-4000-8000-000000000001', '97000000-0000-4000-8000-000000000001', 'developer_super_admin', 'active', 'role-contract-owner@example.invalid', 'Role owner', now(), false),
-  ('99000000-0000-4000-8000-000000000002', '98000000-0000-4000-8000-000000000001', '97000000-0000-4000-8000-000000000002', 'project_manager', 'active', 'role-contract-project@example.invalid', 'Role project manager', now(), false),
-  ('99000000-0000-4000-8000-000000000003', '98000000-0000-4000-8000-000000000001', '97000000-0000-4000-8000-000000000003', 'sales_manager', 'active', 'role-contract-sales@example.invalid', 'Role sales manager', now(), false),
+  ('99000000-0000-4000-8000-000000000002', '98000000-0000-4000-8000-000000000001', '97000000-0000-4000-8000-000000000002', 'project_manager', 'active', 'role-contract-project@example.invalid', 'Role legacy member one', now(), false),
+  ('99000000-0000-4000-8000-000000000003', '98000000-0000-4000-8000-000000000001', '97000000-0000-4000-8000-000000000003', 'sales_manager', 'active', 'role-contract-sales@example.invalid', 'Role legacy member two', now(), false),
   ('99000000-0000-4000-8000-000000000004', '98000000-0000-4000-8000-000000000002', '97000000-0000-4000-8000-000000000004', 'developer_super_admin', 'active', 'role-contract-other-owner@example.invalid', 'Other owner', now(), false);
 
 insert into public.developer_projects(
@@ -86,6 +86,19 @@ begin
   where project_id = '9a000000-0000-4000-8000-000000000003' and is_default = true;
   if project_phase_id is null or other_phase_id is null or demo_phase_id is null then
     raise exception 'Default phase setup did not preserve project tenant scope';
+  end if;
+  if exists (
+    select 1
+    from public.developer_accounts account
+    where account.id in (
+      '99000000-0000-4000-8000-000000000001',
+      '99000000-0000-4000-8000-000000000002',
+      '99000000-0000-4000-8000-000000000003',
+      '99000000-0000-4000-8000-000000000004'
+    )
+      and account.role <> 'developer_super_admin'
+  ) then
+    raise exception 'Legacy developer role inputs were not canonicalized to developer_super_admin';
   end if;
 
   perform set_config('app.developer_account_id', '', true);
@@ -164,24 +177,29 @@ begin
   if not public.developer_account_has_capability(
     '99000000-0000-4000-8000-000000000002',
     '98000000-0000-4000-8000-000000000001',
+    'manage_team'
+  ) or not public.developer_account_has_capability(
+    '99000000-0000-4000-8000-000000000002',
+    '98000000-0000-4000-8000-000000000001',
     'manage_projects'
-  ) or public.developer_account_has_capability(
+  ) or not public.developer_account_has_capability(
     '99000000-0000-4000-8000-000000000002',
     '98000000-0000-4000-8000-000000000001',
     'manage_contacts'
-  ) then
-    raise exception 'Project-manager capability boundary is incorrect';
-  end if;
-  if not public.developer_account_has_capability(
+  ) or not public.developer_account_has_capability(
     '99000000-0000-4000-8000-000000000003',
     '98000000-0000-4000-8000-000000000001',
-    'manage_contacts'
-  ) or public.developer_account_has_capability(
+    'manage_team'
+  ) or not public.developer_account_has_capability(
     '99000000-0000-4000-8000-000000000003',
     '98000000-0000-4000-8000-000000000001',
     'manage_projects'
+  ) or not public.developer_account_has_capability(
+    '99000000-0000-4000-8000-000000000003',
+    '98000000-0000-4000-8000-000000000001',
+    'manage_contacts'
   ) then
-    raise exception 'Sales-manager capability boundary is incorrect';
+    raise exception 'Canonical developer super admins did not retain full company capabilities';
   end if;
   if public.developer_account_has_capability(
     '99000000-0000-4000-8000-000000000002',
@@ -195,42 +213,41 @@ begin
     '98000000-0000-4000-8000-000000000001',
     '99000000-0000-4000-8000-000000000003',
     'manage_contacts', null
-  ) or public.developer_sales_capability_allowed(
-    '98000000-0000-4000-8000-000000000001',
-    '99000000-0000-4000-8000-000000000003',
-    'view_analytics', '9a000000-0000-4000-8000-000000000001'
+  ) or not public.developer_sales_capability_allowed(
+    '98000000-0000-4000-8000-000000000002',
+    '99000000-0000-4000-8000-000000000004',
+    'view_contacts', null
   ) then
-    raise exception 'Sales capability helper granted an excess capability';
+    raise exception 'Sales capability helper rejected the owning developer or crossed the tenant boundary';
   end if;
   if not public.developer_sales_capability_allowed(
     '98000000-0000-4000-8000-000000000001',
     '99000000-0000-4000-8000-000000000002',
     'view_analytics', '9a000000-0000-4000-8000-000000000001'
+  ) or not public.developer_sales_capability_allowed(
+    '98000000-0000-4000-8000-000000000001',
+    '99000000-0000-4000-8000-000000000003',
+    'view_analytics', '9a000000-0000-4000-8000-000000000001'
   ) or public.developer_sales_capability_allowed(
     '98000000-0000-4000-8000-000000000001',
-    '99000000-0000-4000-8000-000000000002',
-    'view_analytics', '9a000000-0000-4000-8000-000000000002'
+    '99000000-0000-4000-8000-000000000004',
+    'view_contacts', null
   ) then
-    raise exception 'Project-manager analytics scope crossed its project tenant';
+    raise exception 'Canonical sales capability or tenant boundary is incorrect';
   end if;
 
-  begin
-    perform public.create_developer_project_phase(
-      '98000000-0000-4000-8000-000000000001',
-      '9a000000-0000-4000-8000-000000000001',
-      '99000000-0000-4000-8000-000000000003',
-      'Sales cannot create phases', null, null, 'upcoming', null, '{}'::jsonb
-    );
-    raise exception 'Sales manager unexpectedly created a project phase';
-  exception when others then
-    if sqlerrm = 'Sales manager unexpectedly created a project phase' then raise; end if;
-  end;
+  perform public.create_developer_project_phase(
+    '98000000-0000-4000-8000-000000000001',
+    '9a000000-0000-4000-8000-000000000001',
+    '99000000-0000-4000-8000-000000000003',
+    'Canonical member release', null, null, 'upcoming', null, '{}'::jsonb
+  );
 
   perform public.create_developer_project_phase(
     '98000000-0000-4000-8000-000000000001',
     '9a000000-0000-4000-8000-000000000001',
     '99000000-0000-4000-8000-000000000002',
-    'Project-manager release', null, null, 'upcoming', null, '{}'::jsonb
+    'Member release', null, null, 'upcoming', null, '{}'::jsonb
   );
 
   begin
@@ -240,9 +257,9 @@ begin
       '99000000-0000-4000-8000-000000000002',
       'Cross-tenant release', null, null, 'upcoming', null, '{}'::jsonb
     );
-    raise exception 'Project manager unexpectedly created a cross-tenant phase';
+    raise exception 'Canonical member unexpectedly created a cross-tenant phase';
   exception when others then
-    if sqlerrm = 'Project manager unexpectedly created a cross-tenant phase' then raise; end if;
+    if sqlerrm = 'Canonical member unexpectedly created a cross-tenant phase' then raise; end if;
   end;
 
   begin
