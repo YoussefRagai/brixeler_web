@@ -1,5 +1,13 @@
 # Task Log
 
+## 2026-11-30 — Isolated staging migration replay
+
+- Task: Replay the complete post-baseline migration chain into the isolated Free staging project `fnutkrkyyplefqebottt` and verify the resulting ledger/schema without touching production or application/SQL source.
+- Commands: Supabase CLI 2.116.0 `supabase db push --include-all --skip-vault --project-ref fnutkrkyyplefqebottt --password <keychain> --dry-run`, followed by the same command with `--yes`.
+- Result: Both commands passed; the dry-run proposed exactly 46 files—45 missing post-baseline migrations plus `20261129120000_restore_users_profile_update_privileges`—and the apply completed with exit 0. The staging ledger now contains 68 entries. Readback showed one synthetic QA `users_profile` row, zero `agent_experience`, `projects`, or `properties` rows, and confirmed that `developer_project_phases`, `project_unit_variants`, and `deal_stage_entries` exist.
+- Scope/risks: Only Free staging was changed; production project `zihysavpjeyurshpohqf` was untouched. The synthetic QA user was preserved, no real business data was involved, and demo-seed review remains outstanding. This receipt records the replay only; no SQL or application source changed.
+- Verification: `git diff --check` passed after this memory-only update.
+
 ## 2026-11-30 — Agent experience staging contract
 
 - Task: Add the minimal owner-scoped `public.agent_experience` migration for the mobile Experience preview and a meaningful rollback-only SQL contract test, ready for first application to isolated staging.

@@ -1,5 +1,11 @@
 # Repo Summary: brixeler-web
 
+## 2026-11-30 isolated staging migration replay
+
+- Root replayed the complete post-baseline migration chain against isolated Free staging `fnutkrkyyplefqebottt` with Supabase CLI 2.116.0. Dry-run and `--yes` apply both passed; the dry-run proposed exactly 46 files (45 missing post-baseline migrations plus `20261129120000_restore_users_profile_update_privileges`), the application exited 0, and the staging ledger now has 68 entries.
+- Readback showed one synthetic QA `users_profile` row, zero `agent_experience`, `projects`, or `properties` rows, and confirmed that `developer_project_phases`, `project_unit_variants`, and `deal_stage_entries` exist. The QA user is preserved; no real business data was involved and demo-seed review remains outstanding.
+- Production project `zihysavpjeyurshpohqf` was untouched. This is an isolated staging replay receipt; SQL and application source were not changed.
+
 ## 2026-11-25 final exact developer cleanup receipt
 
 - Root completed the exact canonical cleanup after a rollback-only FK rehearsal and graph correction. The 12 non-protected developer rows, 9 memberships, 21 projects, 25 phases, 20 unit types, 2 variants, and 10 company-owned properties were removed. Two agent-owned properties were retained with full-row checks; only their removed project/phase references were nulled, apart from the expected automatic `updated_at` timestamp. Six non-demo target memberships used the designed service-role flag-only path for the valid prelaunch batch.

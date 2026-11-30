@@ -8,10 +8,10 @@
       "summary": "\u0000\u0000\u0000\u0001Bud1\u0000\u0000 \u0000\u0000\u0000\b\u0000\u0000\u0000 \u0000\u0000\u0000\u0010 \u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\b\u0000\u0000\u0000\b\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0000\u0000\u0000\u0000,\u0000\u0000\u0000\u0001\u0000\u0000\u0010\u0000\u0000.\u0000l\u0000o\u0000c\u0000a\u0000l\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
     },
     {
-      "bytes": 51878,
+      "bytes": 52784,
       "path": ".context/repo_summary.md",
-      "sha256": "02f92c4967d443c4f6fb8b578b79eb657d70dbcf8d5d70fa91f187c91ae0322a",
-      "summary": "Compressed repository state including staging validation of the 2026-11-30 narrow-ACL agent experience contract, profile UPDATE ACL repair, quarantined register-agent source, publication correction, and release receipts."
+      "sha256": "31d05f56c6c00cc48237b469148b126dcd07f3220eaf96c047cd0181d25049eb",
+      "summary": "Compressed repository state including the 2026-11-30 isolated full-chain staging replay, staging validation of the narrow-ACL agent experience contract, profile UPDATE ACL repair, quarantined register-agent source, publication correction, and release receipts."
     },
     {
       "bytes": 1503,
@@ -62,10 +62,10 @@
       "sha256": "eda3c630c36e441caf39b4793345c295f8c9484a1521485ccedb8935aee3b8d1"
     },
     {
-      "bytes": 28543,
+      "bytes": 29179,
       "path": "PROJECT_MAP.md",
-      "sha256": "fdee8211ab82cf541403bde9025f068fd0266925abec2a9dedc8dde1821ff5fe",
-      "summary": "Repository map including the staging-validated narrow-ACL agent experience contract, project publication contracts, shared upload limits, and dashboard/partial-cleanup handoff paths."
+      "sha256": "bca81b742f2ea47d65f51c0074306560b14c5a3b059753c9cc61c4159589a06b",
+      "summary": "Repository map including the 2026-11-30 isolated full-chain staging replay, staging-validated narrow-ACL agent experience contract, project publication contracts, shared upload limits, and dashboard/partial-cleanup handoff paths."
     },
     {
       "bytes": 768,
@@ -80,10 +80,10 @@
       "summary": "# Security Scanning This repo is wired for practical vulnerability checks."
     },
     {
-      "bytes": 145110,
+      "bytes": 146405,
       "path": "TASK_LOG.md",
-      "sha256": "356b5a2d6235ef9002cf3151bb874f7229705edec327b3063e9a2a085c1e6a5f",
-      "summary": "Task outcomes and verification history, including staging validation of the 2026-11-30 narrow-ACL agent experience contract, profile UPDATE ACL repair, quarantined register-agent source, and developer review-return content preservation."
+      "sha256": "a5f0bdc9c5736935a902395dbc234fdd7599581f7db2641863d101d59d1fbd1e",
+      "summary": "Task outcomes and verification history, including the 2026-11-30 isolated 46-file migration replay into Free staging, staging validation of the narrow-ACL agent experience contract, profile UPDATE ACL repair, quarantined register-agent source, and developer review-return content preservation."
     },
     {
       "bytes": 640,
