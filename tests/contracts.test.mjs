@@ -66,6 +66,14 @@ test("global response headers and upload body limits are production-safe", () =>
   assert.match(config, /Strict-Transport-Security.*max-age=31536000/);
   assert.match(config, /bodySizeLimit:\s*["']220mb["']/);
   assert.doesNotMatch(config, /Content-Security-Policy/);
+  assert.match(
+    config,
+    /source:\s*["']\/preview\/email-confirmed["'],\s*headers:\s*\[\{\s*key:\s*["']Referrer-Policy["'],\s*value:\s*["']no-referrer["']\s*\}\]/,
+  );
+  assert.ok(
+    config.indexOf('source: "/:path*"') < config.indexOf('source: "/preview/email-confirmed"'),
+    "The path-specific Referrer-Policy override must come after the global headers",
+  );
 });
 
 test("developer workspace archives nested inventory and preserves browser drafts", () => {
@@ -280,6 +288,50 @@ test("admin access changes use a strict allowlist and preserve super-admin cover
   assert.match(migration, /reason between 3 and 500 characters/);
   assert.match(editor, /Review changes/);
   assert.match(editor, /Keep the server-confirmed state/);
+});
+
+test("public email confirmation landing is self-contained and clears address secrets", async () => {
+  const { GET } = await import("../src/app/preview/email-confirmed/route.ts");
+  const response = GET(new Request("https://admin.brixeler.com/preview/email-confirmed?code=secret-code#secret-fragment"));
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  assert.equal(response.headers.get("referrer-policy"), "no-referrer");
+  assert.equal(response.headers.get("x-content-type-options"), "nosniff");
+  const csp = response.headers.get("content-security-policy") ?? "";
+  const nonce = /script-src 'nonce-([^']+)'/.exec(csp)?.[1];
+  assert.ok(nonce, "CSP must authorize the inline script with a nonce");
+  assert.match(csp, /default-src 'none'/);
+  assert.match(csp, /style-src 'nonce-[^']+'/);
+  assert.doesNotMatch(csp, /unsafe-inline|unsafe-eval/);
+  const html = await response.text();
+  assert.match(html, new RegExp(`<script nonce="${nonce}">`));
+  assert.match(html, /history\.replaceState\([^;]*location\.pathname/);
+  assert.match(html, /Email confirmed/);
+  assert.match(html, /Brixeler Integration Preview/);
+  assert.match(html, /Expo Go/);
+  assert.match(html, /تم تأكيد بريدك الإلكتروني/);
+  assert.match(html, /<div id="failed" hidden>/);
+  assert.match(html, /new URLSearchParams\(window\.location\.hash\.slice\(1\)\)/);
+  assert.match(html, /params\.has\("error"\) \|\| params\.has\("error_code"\)/);
+  assert.match(html, /Confirmation failed\. Return to the preview and request a new email\./);
+  assert.match(html, /فشل التأكيد\. ارجع إلى المعاينة واطلب بريدًا إلكترونيًا جديدًا\./);
+  assert.ok(
+    html.indexOf('params.has("error")') < html.indexOf("history.replaceState"),
+    "Auth error fragment must be inspected before the address is cleared",
+  );
+  assert.doesNotMatch(html, /params\.get\(/);
+  assert.doesNotMatch(html, /console\./);
+  assert.doesNotMatch(html, /secret-code|secret-fragment/);
+  assert.doesNotMatch(html, /exp:\/\//);
+  assert.doesNotMatch(html, /https?:\/\//);
+});
+
+test("email confirmation error fragments are handled generically without leaking values", async () => {
+  const { GET } = await import("../src/app/preview/email-confirmed/route.ts");
+  const response = GET(new Request("https://admin.brixeler.com/preview/email-confirmed#error=access_denied&error_code=otp_expired&access_token=secret-token"));
+  const html = await response.text();
+  assert.match(html, /Confirmation failed/);
+  assert.doesNotMatch(html, /access_denied|otp_expired|secret-token/);
 });
 
 test("admin activity and exports are scoped, paginated, and readable", () => {

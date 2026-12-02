@@ -1,5 +1,13 @@
 # Task Log
 
+## 2026-12-02 — Staging agent network summary, email-confirmed preview, build cleanup
+
+- Task: Add staging-only `get_agent_network_summary` RPC migration `20261201100000` returning owner-bound safe JSON with the 15-member limit and metrics, add the public `/preview/email-confirmed` route, and exclude archived recovered functions from the root build.
+- Result: The rollback-only SQL contract passed locally and against staging. The migration was applied only to staging ref `fnutkrkyyplefqebottt` with its ledger entry; production was untouched.
+- Preview: `/preview/email-confirmed` shows generic success/failure copy, strips query/hash, and sets no-store/no-referrer/CSP. The exact path override in `next.config.ts` was verified via locally built HTTP: the route returns no-referrer while `/admin/login` retains the global policy.
+- Build: Archived Deno `recovered-functions` are excluded from the root `tsconfig` so `npm run build` passes.
+- Limits: The mobile signup route is not published yet, and the staging built-in email sender's 2/hour cap blocks live signups. No dashboard route deployment is claimed.
+
 ## 2026-11-30 — Isolated staging migration replay
 
 - Task: Replay the complete post-baseline migration chain into the isolated Free staging project `fnutkrkyyplefqebottt` and verify the resulting ledger/schema without touching production or application/SQL source.
