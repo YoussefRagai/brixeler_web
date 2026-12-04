@@ -759,3 +759,44 @@ Append meaningful work after each task.
 - Result: Moved the latest Growth implementation behind `create_gift_claim_active_impl`, retained the superseded pre-Growth implementation under `create_gift_claim_legacy_impl`, recreated the public wrapper with the existing `current_account_not_suspended()` boundary and authenticated/service-role grants, and added rollback-only active owner, cross-owner, suspended denial, no-mutation, and privilege tests. No claim rules or valid Growth body logic were copied or changed.
 - Verification: `npm run test:growth` passed 11/11; `git diff --check` and migration/test static assertions passed. Local Docker was unavailable, so the SQL suite was not applied; staging/production, commit, and publish remain untouched.
 - Risks/follow-up: Parent should run the new SQL contract on an isolated migration-built database, confirm the wrapper/implementation rename and real Supabase JWT role behavior, then decide rollout order. Confidence 0.9 for source-level scope and contract coverage; runtime database execution remains pending.
+
+## 2026-12-04 — Owner-bound mobile Insights KPI boundary
+
+- Task: Add the additive owner-only `get_agent_deal_kpis()` RPC and harden the
+  legacy KPI view without breaking the still-live legacy mobile caller.
+- Files: `supabase/migrations/20261204120000_agent_deal_kpis_owner_boundary.sql`
+  and `supabase/tests/agent_deal_kpis_contracts.sql`.
+- Result: The RPC derives `auth.uid()`, returns only the three current KPI
+  fields, is authenticated-only with a fixed search path, and fails closed for
+  missing/inactive/suspended/dashboard identities. The view now requires
+  `security_invoker=true` and has public/anonymous access revoked; authenticated
+  SELECT is intentionally retained until the legacy caller retires, with an
+  explicit authenticated `public.deals` SELECT prerequisite and deferred revoke
+  plan in the rollback contract.
+- Checks: applied and passed the migration plus rollback-only KPI contract on
+  local Docker PostgreSQL 17.6. No hosted Supabase, production, deploy,
+  commit, or publish action.
+- Risks/follow-up: Parent must apply to isolated staging only, then prove
+  owner/other-owner/suspended/anonymous smoke. A later post-retirement
+  migration should revoke authenticated view SELECT and may drop the view once
+  authorized reporting uses existing deals paths.
+
+## 2026-12-04 — Staging receipt for owner-bound Insights KPI boundary
+
+- Task: Apply only `20261204120000_agent_deal_kpis_owner_boundary.sql` to the
+  authenticated Supabase staging project `fnutkrkyyplefqebottt`.
+- Preflight: Safari showed the Supabase project URL and labels for Brixeler UI
+  Staging; the migration was absent, authenticated `public.deals` SELECT was
+  present, the KPI view had no `security_invoker` option, and the owner RPC did
+  not yet exist.
+- Result: The reviewed migration returned `Success. No rows returned`. The
+  matching ledger row was recorded as
+  `20261204120000 / agent_deal_kpis_owner_boundary` with `statements NULL`,
+  consistent with existing hosted ledger rows.
+- Postflight: `security_invoker=true`, authenticated deals SELECT retained,
+  anonymous view SELECT revoked, authenticated view SELECT retained,
+  authenticated RPC EXECUTE granted, anonymous RPC EXECUTE denied, and the
+  function is SECURITY DEFINER. Rollback-only anonymous smoke passed.
+- Scope: No business data was seeded, no production project was opened or
+  changed, and no deploy, EAS, commit, or publish action occurred. Owner/other
+  owner smoke was not run because no test identities/data were available.
