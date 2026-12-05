@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { AdminLayout } from "@/components/AdminLayout";
-import { fetchSalesClaims, type DealDataMode } from "@/lib/adminDeals";
+import { fetchInitialCils, fetchSalesClaims, type DealDataMode } from "@/lib/adminDeals";
 import { AdminAccessDenied } from "@/components/AdminAccessDenied";
 import { buildAdminUi } from "@/lib/adminUi";
 import { DealsClaimsTable } from "@/components/DealsClaimsTable";
+import { InitialCilQueue } from "@/components/InitialCilQueue";
 import { requireAdminRole } from "@/lib/adminAuth";
 import { supabaseServer } from "@/lib/supabaseServer";
 import { revalidatePath } from "next/cache";
@@ -63,9 +64,9 @@ export default async function DealsPage({ searchParams }: { searchParams?: Promi
     .eq("is_demo", mode === "demo")
     .order("created_at", { ascending: false })
     .limit(20);
-  const [salesClaims, { data: taskRows }] = ui.hasAccess
-    ? await Promise.all([fetchSalesClaims(50, mode), taskQuery])
-    : [[], { data: [] }];
+  const [salesClaims, { data: taskRows }, initialCilQueue] = ui.hasAccess
+    ? await Promise.all([fetchSalesClaims(50, mode), taskQuery, fetchInitialCils(50, mode)])
+    : [[], { data: [] }, { entries: [], available: false }];
   const taskData = (taskRows ?? []) as TaskRow[];
   const isSuperAdmin = ui.roles.includes("super_admin");
 
@@ -149,6 +150,7 @@ export default async function DealsPage({ searchParams }: { searchParams?: Promi
             {!taskData.length ? <div className="rounded-2xl border border-dashed border-black/15 bg-white px-4 py-6 text-sm text-neutral-500">No {mode} deal tasks.</div> : null}
           </section>
 
+          <InitialCilQueue submissions={initialCilQueue.entries} available={initialCilQueue.available} />
           <DealsClaimsTable claims={salesClaims} isSuperAdmin={isSuperAdmin} currentAdminId={ui.context.adminId} now={now} />
         </>
       )}

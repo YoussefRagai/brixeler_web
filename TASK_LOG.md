@@ -1,5 +1,29 @@
 # Task Log
 
+## 2026-12-02 — Staging agent network summary, email-confirmed preview, build cleanup
+
+- Task: Add staging-only `get_agent_network_summary` RPC migration `20261201100000` returning owner-bound safe JSON with the 15-member limit and metrics, add the public `/preview/email-confirmed` route, and exclude archived recovered functions from the root build.
+- Result: The rollback-only SQL contract passed locally and against staging. The migration was applied only to staging ref `fnutkrkyyplefqebottt` with its ledger entry; production was untouched.
+- Preview: `/preview/email-confirmed` shows generic success/failure copy, strips query/hash, and sets no-store/no-referrer/CSP. The exact path override in `next.config.ts` was verified via locally built HTTP: the route returns no-referrer while `/admin/login` retains the global policy.
+- Build: Archived Deno `recovered-functions` are excluded from the root `tsconfig` so `npm run build` passes.
+- Limits: The mobile signup route is not published yet, and the staging built-in email sender's 2/hour cap blocks live signups. No dashboard route deployment is claimed.
+
+## 2026-11-30 — Isolated staging migration replay
+
+- Task: Replay the complete post-baseline migration chain into the isolated Free staging project `fnutkrkyyplefqebottt` and verify the resulting ledger/schema without touching production or application/SQL source.
+- Commands: Supabase CLI 2.116.0 `supabase db push --include-all --skip-vault --project-ref fnutkrkyyplefqebottt --password <keychain> --dry-run`, followed by the same command with `--yes`.
+- Result: Both commands passed; the dry-run proposed exactly 46 files—45 missing post-baseline migrations plus `20261129120000_restore_users_profile_update_privileges`—and the apply completed with exit 0. The staging ledger now contains 68 entries. Readback showed one synthetic QA `users_profile` row, zero `agent_experience`, `projects`, or `properties` rows, and confirmed that `developer_project_phases`, `project_unit_variants`, and `deal_stage_entries` exist.
+- Scope/risks: Only Free staging was changed; production project `zihysavpjeyurshpohqf` was untouched. The synthetic QA user was preserved, no real business data was involved, and demo-seed review remains outstanding. This receipt records the replay only; no SQL or application source changed.
+- Verification: `git diff --check` passed after this memory-only update.
+
+## 2026-11-30 — Agent experience staging contract
+
+- Task: Add the minimal owner-scoped `public.agent_experience` migration for the mobile Experience preview and a meaningful rollback-only SQL contract test, ready for first application to isolated staging.
+- Files: `supabase/migrations/20261130120000_agent_experience.sql`, `supabase/tests/agent_experience_contracts.sql`, and project memory (`PROJECT_MAP.md`, `DECISIONS.md`, `.context/repo_summary.md`, `.context/file_index.json`).
+- Result: The table is one row per `auth.users` identity with the exact years/work-mode checks, timestamp defaults, forced owner RLS, authenticated SELECT plus column-scoped INSERT/UPDATE grants (protecting `user_id`, `created_at`, and `updated_at`), the existing `update_updated_at_column` trigger, and no anonymous/broad relation grants or service-role function. The test checks RLS/policies/ACLs, protected-column denial, owner success, server timestamp behavior, cross-owner denial, invalid values, Auth cascade, and rolls all fixtures back.
+- Verification: `git diff --check` passed. Root applied `20261130120000_agent_experience.sql` to isolated Free staging project `fnutkrkyyplefqebottt` via `psql` (PASS), ran `supabase/tests/agent_experience_contracts.sql` rollback-only (PASS), and verified synthetic QA REST auth/read/insert/update statuses `200/200/201/200` (PASS). The QA experience row was deleted and read back at count `0`; the staging ledger records version `20261130120000` / name `agent_experience`.
+- Risks/follow-ups: Production was untouched; other pending migrations remain unapplied and this receipt covers only the isolated staging rollout. No local Docker validation was available (`supabase status` could not inspect container health).
+
 ## 2026-11-25 — Final exact developer cleanup receipt
 
 - After a rollback-only rehearsal exposed two agent-owned properties linked through target project/phase parents, root reran the guarded canonical Supabase transaction with the graph correction. The exact 12-company complement was removed: 12 developer rows, 9 memberships, 21 projects, 25 phases, 20 unit types, 2 variants, and 10 company-owned properties. Two agent-owned properties were retained; their full rows and all non-parent fields remained unchanged apart from the expected automatic `updated_at` timestamp, with only `project_id`/`phase_id` nulled to detach removed parents. Six non-demo target memberships used the designed service-role flag-only path for the valid prelaunch batch.
@@ -687,3 +711,92 @@ Append meaningful work after each task.
 - Result: The review workflow now renders saved-content checks independently of the `changes_requested` stage, child feedback links reopen the exact persisted phase/unit/variant editor, and open child feedback on an unpublished project restores the resubmission state without altering publication gates or saved data. Published projects do not expose the project-level resubmit RPC, which would intentionally clear publication before review.
 - Verification: `npm run test:project-flow` (53/53), `npx tsc --noEmit`, focused ESLint, and `git diff --check` pass. No database, mobile, deployment, or secret changes.
 - Risks/follow-up: The direct editor links rely on the existing server-loaded project graph; archived child-editor edge cases remain outside this focused change. Confidence 0.94.
+
+## 2026-11-29 — Recovered `register-agent` Edge Function for isolated staging
+
+- Task: Recover the active production `register-agent` source into the web repository and prepare an explicitly targeted staging deployment without changing production or staging.
+- Files: `supabase/recovered-functions/register-agent/index.ts`, `supabase/recovered-functions/register-agent/README.md`, `PROJECT_MAP.md`, `.context/repo_summary.md`.
+- Result: Supabase CLI API download recovered production version 5 exactly and the unchanged source is now quarantined outside `supabase/functions`. The archive README marks it unsafe: it uses unauthenticated service-role creation, email auto-confirmation, a first-1,000-user scan, short referral codes, wildcard CORS, and no abuse limit. No production/staging deployment, database write, or secret inspection occurred.
+- Verification: `supabase functions list --project-ref zihysavpjeyurshpohqf` confirmed the source metadata (`register-agent`, version 5, `verify_jwt=false`); the archived source hash is unchanged and the deployable function path is absent; `git diff --check` passes. No staging deploy is authorized until hardening is complete.
+- Risks/follow-up: Do not deploy or invoke staging until abuse controls are explicitly decided. The recovered public endpoint has no JWT requirement and uses wildcard CORS; it has no rate limit, performs a first-page (up to 1,000 users) email duplicate scan, and relies on database unique constraints for concurrent duplicates. These are preserved deployment behaviors, not changed here. Confidence 0.96 for source recovery and staging-target safety; live staging invocation remains untested.
+
+## 2026-11-29 — Restore fresh-bootstrap `users_profile` UPDATE allowlist
+
+- Task: Add a minimal additive migration so fresh staging bootstraps cannot expose protected `users_profile` fields through Supabase default table ACLs.
+- Files: `supabase/migrations/20261129120000_restore_users_profile_update_privileges.sql`, `supabase/tests/users_profile_update_privileges.sql`, `DECISIONS.md`, `PROJECT_MAP.md`, `.context/repo_summary.md`.
+- Result: The transaction revokes relation-level UPDATE from `anon`/`authenticated`, clears any current per-column UPDATE ACLs for both roles, grants exactly the production 14-column authenticated allowlist, asserts protected columns remain inaccessible, and preserves service-role UPDATE. The frozen baseline and global default privileges are untouched.
+- Verification: The new grant list matches `20260816105828_security_hardening_20260816120000.sql` exactly (14 columns/order); `git diff --check` passed. The SQL contract is rollback-only and was not applied because no database mutation is authorized in this task; execution remains parent-owned after isolated staging bootstrap.
+- Risks/follow-up: The migration must be applied before exposing staging Auth/profile UI. Existing production behavior is unchanged; a future global default-privilege policy could still affect unrelated newly-created tables and is intentionally outside this scoped repair. Confidence 0.94 for migration scope and ACL behavior; live execution remains unverified.
+
+## 2026-11-29 — Quarantine recovered registration source pending hardening
+
+- Task: Remove the recovered unsafe registration source from Supabase CLI's deployable function tree without changing its contents or production behavior.
+- Files: `supabase/recovered-functions/register-agent/index.ts`, `supabase/recovered-functions/register-agent/README.md`, removed `supabase/functions/register-agent/index.ts` and `tests/register-agent-function.test.mjs`, plus memory/index updates.
+- Result: The exact 5,103-byte recovered source is archived outside `supabase/functions`; the README explicitly blocks deployment and records unauthenticated service-role creation, email auto-confirmation, incomplete duplicate scan, weak referral codes, wildcard CORS, and absent abuse limits. The source-mirroring test was removed per review guidance.
+- Verification: Archive SHA-256 remains `aa474a5cb599a97d6384fa2be3a255951fe780c173feb345b4d0958612d5124e`; deployable source path is absent; privilege migration/test remain untouched. No database or deployment action was performed by this quarantine pass.
+- Staging handoff: Parent applied the profile-privilege migration out-of-band to isolated staging only; its rollback-only SQL suite passed, and app-role runtime checks denied `account_status` UPDATE while allowing `display_name`. The staging ledger still has only the 21 historical entries, so this is pending the full newer migration chain and is not represented as a repository deployment.
+
+## 2026-11-30 — Developer contract rebaseline staging receipt
+
+- Task: Rebaseline the developer journey and role/tenant SQL contracts to the canonical `developer_super_admin` role while preserving tenant-bound denial assertions.
+- Files: `supabase/tests/developer_journey_contracts.sql` and `supabase/tests/developer_role_tenant_contracts.sql`.
+- Verification: Both rollback-only contracts passed against isolated staging project `fnutkrkyyplefqebottt` after the full migration-chain replay. The hosted push-notification contract remains local-only because it depends on safely stubbing `net.http_post`.
+- Scope: No production migration, application code, hosted push suite, deployment, commit, or push changed in this receipt. Confidence 0.98.
+
+## 2026-11-30 — Initial CIL submission contract (pending parent review)
+
+- Task: Prepare an additive, secure initial CIL database contract for the redesigned staging mobile app without changing current production/mobile table writes.
+- Files: `supabase/migrations/20261130130000_initial_cil_submission.sql`, `supabase/tests/initial_cil_submission_contracts.sql`, `PROJECT_MAP.md`, `DECISIONS.md`, and `.context/repo_summary.md`.
+- Result: Added nullable `deal_stage_entries.project_id` with an `ON DELETE SET NULL` FK/index; a server-only SHA-256 request receipt; authenticated `submit_initial_cil` with `auth.uid()` binding, active/verified profile and published non-demo project/developer/inventory gates, normalized amount/client validation, derived names, server-owned CIL defaults, safe non-PII result fields, canonical retry/conflict handling, and atomic entry/receipt writes. Added private `cil-initial-docs` storage (5 MiB PDF/JPEG/PNG/WebP) with owner-first policies; the RPC rejects legacy/public URLs and only accepts existing caller-owned paths from the new bucket. Existing direct `deal_stage_entries` policies and public buckets are unchanged.
+- Verification: `git diff --check` passed; `npm run test:contracts` passed 20/20. The new rollback-only SQL suite passed against a temporary local PostgreSQL catalog harness with auth/storage stubs, including the deferred receipt FK and publication-change retry path. `supabase status`/the full migration-built Supabase database remains blocked by the unavailable Docker daemon, so staging/production application is parent-owned.
+- Post-review refinement: `current_account_not_suspended()` plus active/verified profile checks now precede receipt reconciliation, while mutable project/document checks remain after the receipt lookup. The SQL suite seeds the project as pending/draft, inserts inventory, and calls the real service review RPC before exercising CIL; it asserts both project and phase publication status after the publication transition guard and phase sync. It covers suspended-retry denial, publication-change retries, and uses sentinels that fail on unexpected auth/rollback success rather than swallowing their own test errors.
+- Risks/follow-up: Parent should run the new SQL suite against an isolated migration-built/staging database, verify the exact Supabase Storage `owner` behavior for the new private bucket, and decide whether the mobile client should upload to `cil-initial-docs` before invoking the RPC. No migration, deployment, commit, or live write was performed. Confidence 0.86 pending database execution.
+
+## 2026-11-30 — Restore authenticated gift-claim account guard (pending parent review)
+
+- Task: Harden the existing authenticated `create_gift_claim(uuid,uuid)` RPC so suspended/banned accounts cannot reach the SECURITY DEFINER Growth claim implementation while preserving valid claim and service-role behavior.
+- Files: `supabase/migrations/20261130140000_restore_gift_claim_account_guard.sql` and `supabase/tests/gift_claim_account_guard_contracts.sql`; updated `PROJECT_MAP.md`, `DECISIONS.md`, `.context/repo_summary.md`, and `.context/file_index.json`.
+- Result: Moved the latest Growth implementation behind `create_gift_claim_active_impl`, retained the superseded pre-Growth implementation under `create_gift_claim_legacy_impl`, recreated the public wrapper with the existing `current_account_not_suspended()` boundary and authenticated/service-role grants, and added rollback-only active owner, cross-owner, suspended denial, no-mutation, and privilege tests. No claim rules or valid Growth body logic were copied or changed.
+- Verification: `npm run test:growth` passed 11/11; `git diff --check` and migration/test static assertions passed. Local Docker was unavailable, so the SQL suite was not applied; staging/production, commit, and publish remain untouched.
+- Risks/follow-up: Parent should run the new SQL contract on an isolated migration-built database, confirm the wrapper/implementation rename and real Supabase JWT role behavior, then decide rollout order. Confidence 0.9 for source-level scope and contract coverage; runtime database execution remains pending.
+
+## 2026-12-04 — Owner-bound mobile Insights KPI boundary
+
+- Task: Add the additive owner-only `get_agent_deal_kpis()` RPC and harden the
+  legacy KPI view without breaking the still-live legacy mobile caller.
+- Files: `supabase/migrations/20261204120000_agent_deal_kpis_owner_boundary.sql`
+  and `supabase/tests/agent_deal_kpis_contracts.sql`.
+- Result: The RPC derives `auth.uid()`, returns only the three current KPI
+  fields, is authenticated-only with a fixed search path, and fails closed for
+  missing/inactive/suspended/dashboard identities. The view now requires
+  `security_invoker=true` and has public/anonymous access revoked; authenticated
+  SELECT is intentionally retained until the legacy caller retires, with an
+  explicit authenticated `public.deals` SELECT prerequisite and deferred revoke
+  plan in the rollback contract.
+- Checks: applied and passed the migration plus rollback-only KPI contract on
+  local Docker PostgreSQL 17.6. No hosted Supabase, production, deploy,
+  commit, or publish action.
+- Risks/follow-up: Parent must apply to isolated staging only, then prove
+  owner/other-owner/suspended/anonymous smoke. A later post-retirement
+  migration should revoke authenticated view SELECT and may drop the view once
+  authorized reporting uses existing deals paths.
+
+## 2026-12-04 — Staging receipt for owner-bound Insights KPI boundary
+
+- Task: Apply only `20261204120000_agent_deal_kpis_owner_boundary.sql` to the
+  authenticated Supabase staging project `fnutkrkyyplefqebottt`.
+- Preflight: Safari showed the Supabase project URL and labels for Brixeler UI
+  Staging; the migration was absent, authenticated `public.deals` SELECT was
+  present, the KPI view had no `security_invoker` option, and the owner RPC did
+  not yet exist.
+- Result: The reviewed migration returned `Success. No rows returned`. The
+  matching ledger row was recorded as
+  `20261204120000 / agent_deal_kpis_owner_boundary` with `statements NULL`,
+  consistent with existing hosted ledger rows.
+- Postflight: `security_invoker=true`, authenticated deals SELECT retained,
+  anonymous view SELECT revoked, authenticated view SELECT retained,
+  authenticated RPC EXECUTE granted, anonymous RPC EXECUTE denied, and the
+  function is SECURITY DEFINER. Rollback-only anonymous smoke passed.
+- Scope: No business data was seeded, no production project was opened or
+  changed, and no deploy, EAS, commit, or publish action occurred. Owner/other
+  owner smoke was not run because no test identities/data were available.

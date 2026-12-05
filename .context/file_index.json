@@ -1,5 +1,5 @@
 {
-  "file_count": 422,
+  "file_count": 432,
   "files": [
     {
       "bytes": 10244,
@@ -8,10 +8,10 @@
       "summary": "\u0000\u0000\u0000\u0001Bud1\u0000\u0000 \u0000\u0000\u0000\b\u0000\u0000\u0000 \u0000\u0000\u0000\u0010 \u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\b\u0000\u0000\u0000\b\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0002\u0000\u0000\u0000\u0000\u0000\u0000\u0000,\u0000\u0000\u0000\u0001\u0000\u0000\u0010\u0000\u0000.\u0000l\u0000o\u0000c\u0000a\u0000l\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
     },
     {
-      "bytes": 49866,
+      "bytes": 55256,
       "path": ".context/repo_summary.md",
-      "sha256": "cbe7d9a406911b4de30c80d8061a7f65aec056fa29808b6db031b7dfa887596d",
-      "summary": "Compressed repository state including 2026-11-25 developer cleanup, publication-type correction, submission UX, and Mivida release receipts."
+      "sha256": "0eea9bdea86b44691b49c7069763e07547cfae32ca0031fb59f338f111effee7",
+      "summary": "Compressed repository state including the pending gift-claim account guard, initial CIL RPC, private document bucket, receipt fingerprint, SQL contracts, and no-apply staging handoff."
     },
     {
       "bytes": 1503,
@@ -50,10 +50,10 @@
       "summary": "# Council Protocol Use external agents for bounded, cheap, or repetitive work. Codex keeps final architecture, safety, and integration judgment."
     },
     {
-      "bytes": 24819,
+      "bytes": 28310,
       "path": "DECISIONS.md",
-      "sha256": "8721c00da45b783aa6e19d642357f5e2dc339c6af86b07c8c0b5ebae4992eea1",
-      "summary": "Architecture decisions, including publication checklist semantics, fail-closed cleanup ordering, retained parents, and release state."
+      "sha256": "a50fdd8304da96ed0ec21c3abd195f6f0b825b2331be983508ba938212421a2c",
+      "summary": "Architecture decisions including the additive gift-claim account guard, idempotent initial CIL RPC, nullable project compatibility link, and private owner-first documents."
     },
     {
       "path": "HANDOVER.md",
@@ -62,10 +62,10 @@
       "sha256": "eda3c630c36e441caf39b4793345c295f8c9484a1521485ccedb8935aee3b8d1"
     },
     {
-      "bytes": 26981,
+      "bytes": 30698,
       "path": "PROJECT_MAP.md",
-      "sha256": "481f94592972d6c7981b86bca2ac6928805ba3448fae71cded932e22a0949e01",
-      "summary": "Repository map including project publication contracts, shared upload limits, and dashboard/partial-cleanup handoff paths."
+      "sha256": "d0235408f18decabf2abaa2e68b5de6edc2f626116b5c7b50ffcf8e027a27536",
+      "summary": "Repository map updated with the pending additive gift-claim account guard, initial CIL submission RPC, private document bucket, and rollback-only SQL contracts."
     },
     {
       "bytes": 768,
@@ -80,10 +80,10 @@
       "summary": "# Security Scanning This repo is wired for practical vulnerability checks."
     },
     {
-      "bytes": 138720,
+      "bytes": 151336,
       "path": "TASK_LOG.md",
-      "sha256": "11e436a1d8c428cb7caa443e85eedf151bb49feaba8b32d18dfb40efd1c1222e",
-      "summary": "Task outcomes and verification history, including 2026-11-29 developer review-return content preservation."
+      "sha256": "908dd84b6bb63627efbd3451ac6f9e89d1a5c94beff715dcd5dbeab488b7d943",
+      "summary": "Task outcomes and verification history, including the pending gift-claim account guard, initial CIL database contract, and local PostgreSQL contract-harness execution."
     },
     {
       "bytes": 640,
@@ -2181,9 +2181,9 @@
     },
     {
       "path": "supabase/tests/developer_journey_contracts.sql",
-      "summary": "Launch verification and selective release; see task log.",
-      "bytes": 29178,
-      "sha256": "79ba2d9e78bc91a2ebf6ef2eea563f6d2b7f1a3f24e8600d40f70364eb19dc9a"
+      "summary": "Executable invitation, profile, project/phase/inventory, publication, and mobile lead contracts aligned to the canonical developer role and tenant boundaries.",
+      "bytes": 29693,
+      "sha256": "cc2d7ea33b407bce6117adc410efb047eae93819ea720eba211038833af08cdb"
     },
     {
       "bytes": 4511,
@@ -2198,10 +2198,10 @@
       "summary": "begin; insert into auth.users(id, email)"
     },
     {
-      "bytes": 17797,
+      "bytes": 18461,
       "path": "supabase/tests/developer_role_tenant_contracts.sql",
-      "sha256": "8c5fc2e6845f2675b66fb89521d2dd342b008616c5c77c7d2781b4ad817e4afc",
-      "summary": "Executable developer role, tenant, atomicity, demo, and mobile RLS contracts."
+      "sha256": "6d917623c9ffbdcd00a862fee799306ef3665f172489cf16a42ebbddeff0cbb4",
+      "summary": "Executable canonical developer role, tenant, atomicity, demo, and mobile RLS contracts."
     },
     {
       "path": "supabase/tests/developer_support_workflow.sql",
@@ -2270,9 +2270,9 @@
       "sha256": "c650cb14684ce06fd9d9ddea10c9b57335fe8a799f02c5e0c92f08b2753872a2"
     },
     {
-      "bytes": 3071,
+      "bytes": 3108,
       "path": "tests/database-runner.test.mjs",
-      "sha256": "c3e96c63021ee41b8e8c4b62d903e73a9691d915f476149ef46feecf985d8cdc",
+      "sha256": "5564401a8a3083876044c57a6e80acfb1e80380fbab0aa44b3bdc1173ad41790",
       "summary": "Loopback admin-role substitution and remote URL safety tests for the isolated SQL runner."
     },
     {
@@ -2532,6 +2532,66 @@
       "bytes": 2354,
       "sha256": "f53003812ece9c300872798a820a3dc6d71f47d3109c75751610626a6c965179",
       "summary": "SQL contract test for the project publication checklist and active phase-scoped unit inventory."
+    },
+    {
+      "path": "supabase/recovered-functions/register-agent/README.md",
+      "bytes": 599,
+      "sha256": "c798dc70361db18c1946d31526de9aab3ea4ebe4853ca70f88c76bea7282d963",
+      "summary": "Provenance and explicit unsafe-to-deploy warning for the archived register-agent source."
+    },
+    {
+      "path": "supabase/recovered-functions/register-agent/index.ts",
+      "bytes": 5103,
+      "sha256": "aa474a5cb599a97d6384fa2be3a255951fe780c173feb345b4d0958612d5124e",
+      "summary": "Archived production register-agent source retained unchanged for hardening review; outside Supabase function discovery."
+    },
+    {
+      "path": "supabase/migrations/20261129120000_restore_users_profile_update_privileges.sql",
+      "bytes": 4062,
+      "sha256": "e0ab3cc3c6cb8f72781c3e63d2bd4e61d32c70579aeb223057a57ccc5dfecc35",
+      "summary": "Additive ACL repair restoring the production 14-column authenticated users_profile UPDATE allowlist after fresh bootstrap defaults."
+    },
+    {
+      "path": "supabase/tests/users_profile_update_privileges.sql",
+      "bytes": 2076,
+      "sha256": "82742b22b1a515d4d00ba09a3fc0e95cf203a964abf8cd9771c2bbdf7c0c3952",
+      "summary": "Rollback-only behavioral privilege contract for anonymous/authenticated users_profile UPDATE boundaries."
+    },
+    {
+      "path": "supabase/migrations/20261130120000_agent_experience.sql",
+      "bytes": 1698,
+      "sha256": "91fa7e133afa0ca22b6a2f9d48c07ac7e8a2d62af261b52ba304b1563811f2cb",
+      "summary": "Owner-scoped agent experience table with mobile selection checks, forced RLS, narrow authenticated column ACLs, and the shared timestamp trigger."
+    },
+    {
+      "path": "supabase/tests/agent_experience_contracts.sql",
+      "bytes": 12205,
+      "sha256": "ae106076270f23d2b3d7a19c74b608ad0a57d5a0783751d8546f61c1b5cfd8f9",
+      "summary": "Rollback-only agent experience schema, narrow column ACLs, owner-RLS, protected timestamp behavior, validation, cascade, and fixture rollback contract."
+    },
+    {
+      "bytes": 12872,
+      "path": "supabase/migrations/20261130130000_initial_cil_submission.sql",
+      "sha256": "a7d0c4aada81619e756b7b6d8212d3d9be4d2b1e567b6830a6e22f1ca5b1c239",
+      "summary": "Additive initial CIL schema/RPC: nullable project FK, private document bucket, owner policies, SHA-256 idempotency receipt, and authenticated SECURITY DEFINER submit function."
+    },
+    {
+      "bytes": 18362,
+      "path": "supabase/tests/initial_cil_submission_contracts.sql",
+      "sha256": "dd72b5b9c66f7a8bbd9459c1f322648d0aef06e693f2ecea8d046ee1f44979c9",
+      "summary": "Rollback-only initial CIL contract covering grants, private storage, published inventory gates, auth binding, idempotency/conflicts, legacy inserts, and atomic rollback."
+    },
+    {
+      "bytes": 1324,
+      "path": "supabase/migrations/20261130140000_restore_gift_claim_account_guard.sql",
+      "sha256": "6e41052cff1415d536050fe028e4323114e2f04324905168d7d092900c82349e",
+      "summary": "Additive SECURITY DEFINER gift-claim wrapper restoring authenticated active-account enforcement while preserving the Growth implementation and service-role behavior."
+    },
+    {
+      "bytes": 6694,
+      "path": "supabase/tests/gift_claim_account_guard_contracts.sql",
+      "sha256": "a3cd4c796e3cd6659146c0335227600d565d576e2d2f98af474baeaf1ad2ec81",
+      "summary": "Rollback-only gift-claim contract covering wrapper delegation/grants, unauthenticated denial, active owner success, cross-owner denial, suspended denial, and no persisted denied claim."
     }
   ],
   "generated_by": "codex-init",

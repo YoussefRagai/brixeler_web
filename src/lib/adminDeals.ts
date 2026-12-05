@@ -45,6 +45,25 @@ export type SalesClaimEntry = {
   isOverdue: boolean;
 };
 
+export type InitialCilEntry = {
+  id: string;
+  agentId: string;
+  agentName: string;
+  projectName: string;
+  developerName?: string | null;
+  unitCode?: string | null;
+  amount?: string | null;
+  status: string;
+  createdAt: string;
+  updatedAt: string;
+  isDemo: boolean;
+};
+
+export type InitialCilQueueResult = {
+  entries: InitialCilEntry[];
+  available: boolean;
+};
+
 type StageRow = {
   id: string;
   agent_id: string;
@@ -67,6 +86,20 @@ type StageRow = {
   payment_approval_notes: string | null;
   is_demo: boolean;
   demo_batch: string | null;
+};
+
+type InitialCilRow = {
+  id: string;
+  agent_id: string;
+  project_id: string | null;
+  property_name: string | null;
+  developer_name: string | null;
+  status: string | null;
+  created_at: string;
+  updated_at: string;
+  unit_code: string | null;
+  amount: string | number | null;
+  is_demo: boolean;
 };
 
 type AgentProfile = {
@@ -172,4 +205,67 @@ export async function fetchSalesClaims(limit = 50, mode: DealDataMode = "live"):
         new Date(row.updated_at ?? row.created_at).getTime() < Date.now() - 48 * 60 * 60 * 1000,
     };
   });
+}
+
+/**
+ * Read-only intake projection for redesigned mobile initial-CIL submissions.
+ * Keep this separate from SalesClaim: the CIL RPC intentionally creates a
+ * distinct stage and the queue must not expose raw payload, client PII, or
+ * private document paths to the component.
+ */
+export async function fetchInitialCils(limit = 50, mode: DealDataMode = "live"): Promise<InitialCilQueueResult> {
+  const boundedLimit = Math.min(Math.max(limit, 1), 100);
+  let query = supabaseServer
+    .from("deal_stage_entries")
+    .select(
+      "id, agent_id, project_id, property_name, developer_name, status, created_at, updated_at, unit_code:payload->>unitCode, amount:payload->>saleAmount, is_demo",
+    )
+    .eq("stage", "CIL")
+    .order("created_at", { ascending: false })
+    .limit(boundedLimit);
+  if (mode === "live") query = query.eq("is_demo", false);
+  if (mode === "demo") query = query.eq("is_demo", true);
+
+  const { data, error } = await query;
+  if (error) {
+    console.warn("Initial CIL queue is unavailable", error);
+    return { entries: [], available: false };
+  }
+
+  const rows = (data ?? []) as InitialCilRow[];
+  const agentIds = Array.from(new Set(rows.map((row) => row.agent_id).filter(Boolean)));
+  let profiles: Array<{ id: string; display_name: string | null }> = [];
+  if (agentIds.length) {
+    const { data: profileData, error: profileError } = await supabaseServer
+      .from("users_profile")
+      .select("id, display_name")
+      .in("id", agentIds);
+    if (profileError) {
+      console.warn("Unable to load initial CIL agent names", profileError);
+    } else {
+      profiles = (profileData ?? []) as Array<{ id: string; display_name: string | null }>;
+    }
+  }
+  const profileMap = new Map(profiles.map((profile) => [profile.id, profile]));
+
+  return {
+    available: true,
+    entries: rows.map((row) => {
+      const profile = profileMap.get(row.agent_id);
+      const numericAmount = row.amount == null ? null : Number(row.amount);
+      return {
+        id: row.id,
+        agentId: row.agent_id,
+        agentName: profile?.display_name?.trim().slice(0, 120) || "Unknown agent",
+        projectName: row.property_name?.trim().slice(0, 160) || "Unnamed project",
+        developerName: row.developer_name?.trim().slice(0, 160) || null,
+        unitCode: row.unit_code?.trim().slice(0, 100) || null,
+        amount: numericAmount != null && Number.isFinite(numericAmount) ? String(numericAmount) : null,
+        status: row.status?.trim().slice(0, 60) || "Submitted",
+        createdAt: row.created_at,
+        updatedAt: row.updated_at,
+        isDemo: Boolean(row.is_demo),
+      };
+    }),
+  };
 }

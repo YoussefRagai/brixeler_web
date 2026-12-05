@@ -38,7 +38,7 @@ test("database runner uses supabase_admin only for an explicit local URL", () =>
   assert.equal(result.status, 0, result.stderr);
   assert.equal(result.calls.length, suiteCount);
   assert.equal(result.calls.filter((url) => url.includes("supabase_admin")).length, 1);
-  assert.equal(result.calls.at(-1), "postgresql://supabase_admin:postgres@127.0.0.1:55441/postgres?sslmode=disable");
+  assert.equal(result.calls.find((url) => url.includes("supabase_admin")), "postgresql://supabase_admin:postgres@127.0.0.1:55441/postgres?sslmode=disable");
 });
 test("database runner keeps remote URLs on the supplied role", () => {
   const remoteUrl = "postgresql://postgres:remote-secret@db.example.com:5432/postgres";

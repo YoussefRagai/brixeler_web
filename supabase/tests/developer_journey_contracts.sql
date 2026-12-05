@@ -231,10 +231,10 @@ declare
   invite_result jsonb;
   activation_result jsonb;
   existing_account public.developer_accounts%rowtype;
-  sales_account public.developer_accounts%rowtype;
-  project_manager_account public.developer_accounts%rowtype;
+  secondary_member_account public.developer_accounts%rowtype;
   journey_project_id uuid := '94000000-0000-4000-8000-000000000001';
   journey_phase_id uuid;
+  secondary_phase_id uuid;
   default_phase_id uuid;
   journey_other_project_id uuid := '94000000-0000-4000-8000-000000000002';
   journey_other_phase_id uuid;
@@ -243,8 +243,8 @@ declare
   expected_failure boolean := false;
 begin
   -- An existing-company invitation must not overwrite company contact data;
-  -- its first additional member is a project manager by the admin-invite
-  -- compatibility contract. The explicit team path below chooses sales.
+  -- its first additional member is canonicalized to the company-wide
+  -- developer super admin role.
   invite_result := public.create_developer_account_invite(
     '92000000-0000-4000-8000-000000000001',
     'Existing Journey Company',
@@ -264,8 +264,8 @@ begin
   if invite_result->>'action' <> 'developer_account.invite'
      or existing_account.developer_id <> '92000000-0000-4000-8000-000000000001'
      or existing_account.status <> 'pending'
-     or existing_account.role <> 'project_manager' then
-    raise exception 'Existing-company invitation did not bind a pending project manager member';
+     or existing_account.role <> 'developer_super_admin' then
+    raise exception 'Existing-company invitation did not bind a pending developer super admin member';
   end if;
   if exists (
     select 1 from public.developers developer
@@ -279,14 +279,16 @@ begin
   activation_result := public.activate_developer_account_invite(
     '91000000-0000-4000-8000-000000000003',
     'journey-existing-member@example.invalid',
-    'Project manager',
+    'Existing member',
     'journey-existing-activation-1'
   );
   if activation_result->>'account_id' <> existing_account.id::text then
     raise exception 'Existing-company member could not activate';
   end if;
-  select * into project_manager_account from public.developer_accounts where id = existing_account.id;
+  select * into existing_account from public.developer_accounts where id = existing_account.id;
 
+  -- The legacy role-bearing team RPC still accepts a historical role input,
+  -- but the canonicalization trigger stores and returns the single role.
   invite_result := public.invite_developer_team_member(
     '93000000-0000-4000-8000-000000000001',
     '91000000-0000-4000-8000-000000000004',
@@ -295,14 +297,14 @@ begin
     'journey-sales-invite-1',
     'Sales manager'
   );
-  select * into sales_account
+  select * into secondary_member_account
   from public.developer_accounts
   where auth_user_id = '91000000-0000-4000-8000-000000000004';
-  if invite_result->>'role' <> 'sales_manager'
-     or sales_account.developer_id <> '92000000-0000-4000-8000-000000000001'
-     or sales_account.status <> 'pending'
-     or sales_account.role <> 'sales_manager' then
-    raise exception 'Team invitation did not retain its explicit sales manager role or tenant';
+  if invite_result->>'role' <> 'developer_super_admin'
+     or secondary_member_account.developer_id <> '92000000-0000-4000-8000-000000000001'
+     or secondary_member_account.status <> 'pending'
+     or secondary_member_account.role <> 'developer_super_admin' then
+    raise exception 'Team invitation did not canonicalize its legacy role or retain its tenant';
   end if;
   invite_result := public.invite_developer_team_member(
     '93000000-0000-4000-8000-000000000001',
@@ -321,19 +323,23 @@ begin
     'Sales manager',
     'journey-sales-activation-1'
   );
-  if activation_result->>'account_id' <> sales_account.id::text then
-    raise exception 'Sales manager team member could not activate';
+  if activation_result->>'account_id' <> secondary_member_account.id::text then
+    raise exception 'Secondary team member could not activate';
   end if;
-  select * into sales_account from public.developer_accounts where id = sales_account.id;
+  select * into secondary_member_account from public.developer_accounts where id = secondary_member_account.id;
 
-  if not public.developer_account_has_capability('93000000-0000-4000-8000-000000000001', '92000000-0000-4000-8000-000000000001', 'manage_team')
-     or not public.developer_account_has_capability(project_manager_account.id, '92000000-0000-4000-8000-000000000001', 'manage_projects')
-     or not public.developer_account_has_capability(project_manager_account.id, '92000000-0000-4000-8000-000000000001', 'manage_inventory')
-     or not public.developer_account_has_capability(sales_account.id, '92000000-0000-4000-8000-000000000001', 'manage_inventory')
-     or not public.developer_account_has_capability(sales_account.id, '92000000-0000-4000-8000-000000000001', 'manage_contacts')
-     or public.developer_account_has_capability(sales_account.id, '92000000-0000-4000-8000-000000000001', 'manage_projects')
-     or public.developer_account_has_capability(project_manager_account.id, '92000000-0000-4000-8000-000000000001', 'manage_team') then
-    raise exception 'Developer role capability matrix is not enforced for the three closed roles';
+  if existing_account.role <> 'developer_super_admin'
+     or secondary_member_account.role <> 'developer_super_admin'
+     or not public.developer_account_has_capability(existing_account.id, '92000000-0000-4000-8000-000000000001', 'manage_team')
+     or not public.developer_account_has_capability(existing_account.id, '92000000-0000-4000-8000-000000000001', 'manage_projects')
+     or not public.developer_account_has_capability(existing_account.id, '92000000-0000-4000-8000-000000000001', 'manage_inventory')
+     or not public.developer_account_has_capability(existing_account.id, '92000000-0000-4000-8000-000000000001', 'manage_contacts')
+     or not public.developer_account_has_capability(secondary_member_account.id, '92000000-0000-4000-8000-000000000001', 'manage_team')
+     or not public.developer_account_has_capability(secondary_member_account.id, '92000000-0000-4000-8000-000000000001', 'manage_projects')
+     or not public.developer_account_has_capability(secondary_member_account.id, '92000000-0000-4000-8000-000000000001', 'manage_inventory')
+     or not public.developer_account_has_capability(secondary_member_account.id, '92000000-0000-4000-8000-000000000001', 'manage_contacts')
+     or public.developer_account_has_capability(existing_account.id, '92000000-0000-4000-8000-000000000010', 'manage_projects') then
+    raise exception 'Canonical developer role capability or tenant boundary is incorrect';
   end if;
 
   insert into public.developer_projects(
@@ -356,11 +362,12 @@ begin
     raise exception 'Project creation did not create a default phase';
   end if;
 
-  -- Project managers can create release phases; sales managers cannot.
+  -- Every active member has the canonical super-admin role and can create
+  -- release phases inside the company tenant.
   journey_phase_id := (public.create_developer_project_phase(
     '92000000-0000-4000-8000-000000000001',
     journey_project_id,
-    project_manager_account.id,
+    existing_account.id,
     'First public release',
     'The first release phase.',
     2,
@@ -374,57 +381,49 @@ begin
     'https://example.invalid/masterplan.pdf'
   )).id;
   if journey_phase_id is null then
-    raise exception 'Project manager could not create a release phase';
+    raise exception 'Existing member could not create a release phase';
   end if;
-  begin
-    perform public.create_developer_project_phase(
-      '92000000-0000-4000-8000-000000000001',
-      journey_project_id,
-      sales_account.id,
-      'Sales cannot create phases', null, null, 'upcoming', null, '{}'::jsonb
-    );
-    raise exception 'Sales manager unexpectedly created a project phase';
-  exception
-    when others then
-      if sqlerrm = 'Sales manager unexpectedly created a project phase' then raise; end if;
-  end;
+  secondary_phase_id := (public.create_developer_project_phase(
+    '92000000-0000-4000-8000-000000000001',
+    journey_project_id,
+    secondary_member_account.id,
+    'Second member release', null, null, 'upcoming', null, '{}'::jsonb
+  )).id;
+  if secondary_phase_id is null then
+    raise exception 'Secondary member could not create a release phase';
+  end if;
 
-  -- Team administration and company profile remain super-admin-only.
-  begin
-    perform public.invite_developer_team_member(
-      project_manager_account.id,
-      '91000000-0000-4000-8000-000000000006',
-      'journey-unauthorized-member@example.invalid',
-      'sales_manager',
-      'journey-unauthorized-team-invite',
-      'Unauthorized'
-    );
-    raise exception 'Project manager unexpectedly invited a team member';
-  exception
-    when others then
-      if sqlerrm = 'Project manager unexpectedly invited a team member' then raise; end if;
-  end;
-  begin
-    perform public.submit_developer_profile_revision(
-      '92000000-0000-4000-8000-000000000001',
-      project_manager_account.id,
-      'Unauthorized profile',
-      'Should fail',
-      'https://example.invalid/nope.png'
-    );
-    raise exception 'Project manager unexpectedly changed the company profile';
-  exception
-    when others then
-      if sqlerrm = 'Project manager unexpectedly changed the company profile' then raise; end if;
-  end;
+  -- Canonical company members retain team/profile administration while every
+  -- write remains bound to the same developer tenant.
+  invite_result := public.invite_developer_team_member(
+    existing_account.id,
+    '91000000-0000-4000-8000-000000000006',
+    'journey-unauthorized-member@example.invalid',
+    'developer_super_admin',
+    'journey-unauthorized-team-invite',
+    'Additional member'
+  );
+  if invite_result->>'role' <> 'developer_super_admin'
+     or invite_result->>'developer_id' <> '92000000-0000-4000-8000-000000000001' then
+    raise exception 'Canonical member could not invite a same-tenant member';
+  end if;
+  if (public.submit_developer_profile_revision(
+    '92000000-0000-4000-8000-000000000001',
+    existing_account.id,
+    'Existing Journey Company',
+    'An updated existing-company profile.',
+    'https://example.invalid/existing-updated-logo.png'
+  )->>'revision_id') is null then
+    raise exception 'Canonical member could not submit a same-tenant profile revision';
+  end if;
 
-  -- Sales managers own inventory, but every import still has to stay inside
+  -- Canonical members own inventory, but every import still has to stay inside
   -- the caller's project and phase tenant boundary.
   perform public.import_developer_project_inventory(
     '92000000-0000-4000-8000-000000000001',
       journey_project_id,
       journey_phase_id,
-    sales_account.id,
+    secondary_member_account.id,
     '{"baseType":"Sales Villa","category":"Residential","description":"Sales-managed inventory","variants":[{"price":1500000,"areaMin":120,"areaMax":140,"stockCount":3}]}'::jsonb
   );
   if not exists (
@@ -433,7 +432,7 @@ begin
       and unit_type.phase_id = journey_phase_id
       and unit_type.label = 'Sales Villa'
   ) then
-    raise exception 'Sales manager inventory import did not retain project and phase scope';
+    raise exception 'Member inventory import did not retain project and phase scope';
   end if;
 
   insert into public.developer_projects(
@@ -457,7 +456,7 @@ begin
       '92000000-0000-4000-8000-000000000001',
       journey_project_id,
       journey_other_phase_id,
-      project_manager_account.id,
+      existing_account.id,
       '{"baseType":"Cross Tenant","variants":[{"price":1700000}]}'::jsonb
     );
     raise exception 'Cross-tenant phase import unexpectedly succeeded';
@@ -616,16 +615,16 @@ insert into public.users_profile(
 do $$
 declare
   inquiry_id uuid;
-  sales_id uuid;
-  manager_id uuid;
-  other_owner_id uuid;
+  responder_id uuid;
+  same_tenant_member_id uuid;
+  cross_tenant_member_id uuid;
   response jsonb;
 begin
-  select id into strict sales_id from public.developer_accounts
+  select id into strict responder_id from public.developer_accounts
   where auth_user_id = '91000000-0000-4000-8000-000000000004';
-  select id into strict manager_id from public.developer_accounts
+  select id into strict same_tenant_member_id from public.developer_accounts
   where auth_user_id = '91000000-0000-4000-8000-000000000003';
-  select id into strict other_owner_id from public.developer_accounts
+  select id into strict cross_tenant_member_id from public.developer_accounts
   where auth_user_id = '91000000-0000-4000-8000-000000000001';
 
   inquiry_id := public.create_developer_contact_request_with_notification(
@@ -638,7 +637,7 @@ begin
     'Existing Journey Company', 'Journey Project', 'Journey Unit 101'
   );
   perform public.developer_sales_assert_access(
-    '92000000-0000-4000-8000-000000000001', sales_id, 'view_contacts'
+    '92000000-0000-4000-8000-000000000001', responder_id, 'view_contacts'
   );
   -- Mirrors the tenant filter used by fetchDeveloperSalesLeads in the server;
   -- service-role reads alone are not an RLS authorization demonstration.
@@ -666,23 +665,20 @@ begin
 
   begin
     perform public.developer_sales_assert_access(
-      '92000000-0000-4000-8000-000000000001', other_owner_id, 'view_contacts'
+      '92000000-0000-4000-8000-000000000001', cross_tenant_member_id, 'view_contacts'
     );
     raise exception 'Other tenant member unexpectedly gained inbox access';
   exception when others then
     if sqlerrm <> 'Active developer membership with the required capability is required' then raise; end if;
   end;
-  begin
-    perform public.developer_sales_assert_access(
-      '92000000-0000-4000-8000-000000000001', manager_id, 'view_contacts'
-    );
-    raise exception 'Project manager unexpectedly gained lead PII access';
-  exception when others then
-    if sqlerrm <> 'Active developer membership with the required capability is required' then raise; end if;
-  end;
+  -- All active same-tenant members are canonical super admins and retain
+  -- lead access; the tenant boundary above remains the privacy guard.
+  perform public.developer_sales_assert_access(
+    '92000000-0000-4000-8000-000000000001', same_tenant_member_id, 'view_contacts'
+  );
   begin
     perform public.update_developer_contact_request_sales(
-      '92000000-0000-4000-8000-000000000010', inquiry_id, other_owner_id, 'contacted'
+      '92000000-0000-4000-8000-000000000010', inquiry_id, cross_tenant_member_id, 'contacted'
     );
     raise exception 'Other tenant unexpectedly changed the inquiry';
   exception when others then
@@ -692,7 +688,7 @@ begin
     raise exception 'Denied inquiry action changed persisted status';
   end if;
   response := public.update_developer_contact_request_sales(
-    '92000000-0000-4000-8000-000000000001', inquiry_id, sales_id, 'contacted'
+    '92000000-0000-4000-8000-000000000001', inquiry_id, responder_id, 'contacted'
   );
   if not exists (
     select 1 from public.developer_contact_requests
